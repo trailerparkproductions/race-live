@@ -1,22 +1,76 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live Racing</title><style>body{margin:0;background:#111;color:#eee;font-family:-apple-system,Helvetica,sans-serif}#v{position:fixed;inset:0;width:100%;height:100%;background:#000;object-fit:contain}#list{padding:12px;max-width:640px;margin:0 auto;position:relative;z-index:2}#list h1{font-size:20px;margin:8px 0 12px}button.e{display:block;width:100%;padding:18px;font-size:18px;margin-bottom:10px;border:1px solid #333;border-radius:12px;background:#1d1d1f;color:#eee}#start{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000;color:#fff;font-size:22px;border:0;z-index:5;width:100%}#msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:#000;z-index:6;font-size:17px}#back{position:fixed;top:10px;left:10px;z-index:7;display:none;background:#00000088;color:#fff;border:1px solid #555;border-radius:20px;padding:8px 14px;font-size:14px}</style><script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script></head><body><video id="v" playsinline muted></video><div id="list"><h1>Live Racing</h1><div id="evs"></div><p style="color:#888;font-size:13px">streams refresh automatically</p></div><button id="start">tap to watch</button><button id="back">&#8592; events</button><div id="msg"></div><script>
-var evs=[],cur=-1,h=null,usedRetry=false,v=document.getElementById("v"),start=document.getElementById("start"),msg=document.getElementById("msg"),back=document.getElementById("back"),list=document.getElementById("list");
-function showMsg(t){msg.textContent=t;msg.style.display="flex";msg.onclick=null;}
-function hideMsg(){msg.style.display="none";}
-function stopPlayer(){if(h){try{h.destroy();}catch(e){}h=null;}try{v.pause();}catch(e){}v.removeAttribute("src");try{v.load();}catch(e){}}
-function getJson(cb){fetch("stream.json?cb="+Date.now()).then(function(r){return r.json()}).then(cb).catch(function(){showMsg("could not load the event list. tap to retry");msg.onclick=function(){getJson(render);};});}
-function render(){var w=document.getElementById("evs");w.innerHTML="";if(!evs.length){w.innerHTML="<p style='color:#999'>no race is live right now. check back later.</p>";return;}evs.forEach(function(ev,i){var b=document.createElement("button");b.className="e";b.textContent=ev.name;b.onclick=function(){play(i);};w.appendChild(b);});}
-getJson(function(d){evs=d.events||[];render();});
-function streamOf(ev){return ev.hls||ev.resolved||ev.url||"";}
-function play(i){cur=i;usedRetry=false;list.style.display="none";hideMsg();back.style.display="block";startStream(streamOf(evs[i]));}
-function startStream(src){if(!src){showMsg("stream not ready yet. tap to retry");msg.onclick=function(){usedRetry=false;startStream(streamOf(evs[cur]));};return;}stopPlayer();
-var native=v.canPlayType("application/vnd.apple.mpegurl");
-if(native){v.src=src;}
-else if(window.Hls&&Hls.isSupported()){h=new Hls({maxBufferLength:30,liveSyncDurationCount:3});h.loadSource(src);h.attachMedia(v);h.on(Hls.Events.ERROR,function(ev,data){if(data.fatal){handleFail();}});}
-else{showMsg("this browser can't play the stream. try another browser.");return;}
-start.style.display="flex";}
-function handleFail(){if(usedRetry){showMsg("stream hiccuped. tap to try again");msg.onclick=function(){usedRetry=false;startStream(streamOf(evs[cur]));};return;}usedRetry=true;getJson(function(d){evs=d.events||[];if(cur>=0&&cur<evs.length){startStream(streamOf(evs[cur]));}else{showMsg("no race is live right now. tap to go back");msg.onclick=function(){backTo();};}});}
-v.onerror=function(){if(cur>=0&&list.style.display=="none"){handleFail();}};
-start.onclick=function(){start.style.display="none";v.muted=false;var p=v.play();if(p&&p.catch){p.catch(function(){v.muted=true;try{v.play();}catch(e){}});}};
-function backTo(){cur=-1;stopPlayer();list.style.display="block";back.style.display="none";start.style.display="none";hideMsg();}
-back.onclick=backTo;
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<title>Live Racing</title>
+<style>
+html,body{margin:0;padding:0;background:#0b0f14;color:#eee;font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif}
+header{padding:18px 16px 10px;text-align:center}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:#8aa;font-size:13px}
+#list{padding:6px 12px 40px}
+.item{background:#141c26;border-radius:12px;padding:16px;margin:10px 0;font-size:17px}
+.badge{display:inline-block;background:#c0392b;color:#fff;font-size:11px;padding:2px 8px;border-radius:8px;margin-right:8px;vertical-align:middle}
+.vidwrap{margin:0;padding:0 12px 24px}
+video{width:100%;max-width:640px;display:block;border-radius:12px;background:#000}
+.tapbtn{display:block;width:100%;max-width:640px;padding:16px;background:#1d6fd8;color:#fff;border:0;border-radius:12px;font-size:17px}
+.note{padding:0 16px 20px;color:#9ab;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header><h1>🏁 Live Racing</h1><div class="sub" id="sub">loading…</div></header>
+<div id="list"></div>
+<script>
+var WS='https://trailerparkproductions.github.io/race-live/stream.json';
+var names=['Tulsa Shootout'];
+function isRace(n){n=(n||'').toLowerCase();for(var i=0;i<names.length;i++)if(n.indexOf(names[i].toLowerCase())>=0)return true;return false;}
+function toM3u8(u){return u.replace('http://kytv.xyz:80','https://kytv.xyz').replace(/\.ts($|\?)/,'.m3u8$1');}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(d){
+  var evs=(d.events||[]).filter(function(e){return isRace(e.name);});
+  var out='';
+  document.getElementById('sub').textContent=evs.length?('updated '+d.updated):'no live races right now';
+  for(var i=0;i<evs.length;i++){
+    out+='<div class="item"><span class="badge">LIVE</span>'+esc(evs[i].name)+'</div>';
+    out+='<div class="vidwrap" id="w'+i+'"><button class="tapbtn" id="b'+i+'">▶ Tap to watch '+esc(evs[i].name)+'</button></div>';
+  }
+  if(!evs.length)out+='<div class="note">nothing live at the moment</div>';
+  document.getElementById('list').innerHTML=out;
+  for(var j=0;j<evs.length;j++)(function(ev,idx){
+    document.getElementById('b'+idx).addEventListener('click',function(){
+      var wrap=document.getElementById('w'+idx);
+      var myBtn=this;
+      myBtn.textContent='connecting…';
+      var url=toM3u8(ev.url);
+      var v=document.createElement('video');
+      v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+      v.controls=true;v.autoplay=true;
+      v.innerHTML='<source src="'+url+'" type="application/x-mpegurl">';
+      v.addEventListener('playing',function(){myBtn.style.display='none';});
+      v.addEventListener('error',fallback,{once:false});
+      var tried=0;
+      function fallback(){
+        if(tried)return;tried=1;
+        v.removeEventListener('error',fallback);
+        if(window.Hls&&Hls.isSupported()){
+          myBtn.textContent='connecting…';
+          var h=new Hls({lowLatencyMode:true,manifestLoadingMaxRetry:4,fragLoadingMaxRetry:6});
+          h.loadSource(url);h.attachMedia(v);
+          h.on(Hls.Events.MANIFEST_PARSED,function(){v.play();});
+          h.on(Hls.Events.ERROR,function(e,data){if(data&&data.fatal){myBtn.textContent='couldn\u2019t connect, try again in a minute';}});
+        }else{myBtn.textContent='couldn\u2019t connect, try again in a minute';}
+      }
+      wrap.innerHTML='';wrap.appendChild(v);
+      var p=v.play();if(p&&p.catch)p.catch(function(){ /* iOS: user taps play on controls */ });
+      setTimeout(function(){ if(v.readyState<3) fallback(); },7000);
+    });
+  })(evs[j],j);
+}
+function load(){fetch(WS+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(render).catch(function(){document.getElementById('sub').textContent='couldn\u2019t load, tap to retry';});}
+load();setInterval(load,120000);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" async></script>
+</body>
+</html>

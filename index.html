@@ -124,7 +124,7 @@ function playItem(key,btn){
     myBtn.parentNode.insertBefore(wrap,myBtn);
     wrap.appendChild(v);
     play(url);
-    setTimeout(function(){if(v&&v.readyState<3&&!swapping&&!gaveUp){recover();},10000);
+    setTimeout(function(){if(v&&v.readyState<3&&!swapping&&!gaveUp){recover();}},10000);
   }
   load().then(function(){var ev=current(key);if(ev&&ev.play)start(ev.play);else if(ev&&ev.id)start(kurl(ev.id));else{setTxt('no link yet - tap again shortly');active=null;delete ACTIVE[key];}});
 }

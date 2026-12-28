@@ -111,9 +111,6 @@ def cycle():
     for e in entries:
         sid = e['id']
         pe = pub_by_id.get(sid)
-        if pe and pe.get('play') and test(pe['play']):
-            out.append(pe)
-            continue
         loc = None
         for tryn in range(3):
             cand = mint(u, p, sid)
@@ -122,7 +119,7 @@ def cycle():
                 break
             time.sleep(20)
         if not loc:
-            if pe and pe.get('play'):
+            if pe and pe.get('play') and test(pe['play']):
                 out.append(pe)
                 continue
             note('fail', 'mint failed for %s (%s)' % (sid, e['name']))

@@ -78,7 +78,7 @@ function playItem(key,btn){
   active=key;ACTIVE[key]={};
   function clean(){if(watchdog)clearInterval(watchdog);watchdog=null;if(h){try{h.destroy();}catch(e){}}h=null;if(p){try{p.destroy();}catch(e){}}p=null;}
   function setTxt(s){myBtn.textContent=s;}
-  function giveUp(){gaveUp=true;clean();if(wrap&&wrap.parentNode){wrap.parentNode.removeChild(wrap);}wrap=null;v=null;setTxt('\u25b6 watch again');}
+  function giveUp(){gaveUp=true;clean();myBtn.style.display='';setTxt('\u25b6 tap to reconnect');}
   function killMedia(){if(h){try{h.destroy();}catch(e){}}h=null;if(p){try{p.destroy();}catch(e){}}p=null;if(watchdog){clearInterval(watchdog);watchdog=null;}}
   function fallbackUrl(){var ev=current(key);return ev&&ev.id?kurl(ev.id):(ev&&ev.play?ev.play:'');}
   function play(url){
@@ -97,14 +97,14 @@ function playItem(key,btn){
     setTimeout(function(){if(v&&v.readyState<3&&!gaveUp&&!navigated){swapping=false;recover();}else{swapping=false;}},8000);
   }
   function recover(){
-    if(swapping||gaveUp||recoving)return;recoving=true;
+    if(swapping||gaveUp||recoving)return;recoving=true;myBtn.style.display='';
     load().then(function(){
       recoving=false;
       if(gaveUp||swapping)return;
       var ev2=current(key);
       if(ev2&&ev2.play&&ev2.play!==lastPlay){setTxt('reconnecting\u2026');swap(ev2.play);}
-      else if(retries<10){retries++;setTxt('reconnecting\u2026');setTimeout(function(){if(!swapping&&!gaveUp)recover();},12000);}
-      else{setTxt('');giveUp();}
+      else if(retries<10){retries++;setTxt('reconnecting\u2026');setTimeout(function(){if(!swapping&&!gaveUp)recover();},Math.min(3000*retries,15000));}
+      else{retries=0;if(current(key)){setTxt('still reconnecting\u2026');setTimeout(function(){if(!swapping&&!gaveUp)recover();},20000);}else{giveUp();}}
     });
   }
   function navout(url){recover();}

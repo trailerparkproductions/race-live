@@ -4,28 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-<title>Live Racing</title>
+<title>Trailer Park Productions Racing</title>
 <style>
 html,body{margin:0;padding:0;background:#0b0f14;color:#eee;font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif}
 header{padding:14px 16px 10px;text-align:center;position:relative}
 .home{position:absolute;left:12px;top:16px;color:#7db4e8;text-decoration:none;font-size:15px;padding:6px 12px;background:#141c26;border-radius:10px}
-h1{font-size:22px;margin:0 0 4px}
-.sub{color:#8aa;font-size:13px}
+.logo{height:38px;vertical-align:middle;border-radius:6px}
+.ttl{font-size:24px;font-weight:700;display:inline-block;margin-left:10px;vertical-align:middle}
+.sub{color:#8aa;font-size:12px;margin-top:6px}
 #list{padding:6px 12px 40px}
-.datehead{color:#7db4e8;font-size:13px;margin:16px 4px 4px;font-weight:600;text-align:left}
-.item{background:#141c26;border-radius:12px;padding:14px 16px;margin:8px 0;font-size:16px;display:flex;align-items:center;gap:10px}
-.item .nm{flex:1}
-.item .tm{color:#8aa;font-size:13px;white-space:nowrap}
-.badge{display:inline-block;background:#c0392b;color:#fff;font-size:11px;padding:2px 8px;border-radius:8px}
-.sect{color:#8aa;font-size:12px;margin:18px 4px 4px;text-transform:uppercase;letter-spacing:1px}
+.tapbtn{display:block;width:100%;max-width:640px;padding:14px;background:#1d6fd8;color:#fff;border:0;border-radius:12px;font-size:16px;margin:8px auto;text-align:center}
 .vidwrap{margin:0;padding:0 12px 8px}
 video{width:100%;max-width:640px;display:block;border-radius:12px;background:#000}
-.tapbtn{display:block;width:100%;max-width:640px;padding:14px;background:#1d6fd8;color:#fff;border:0;border-radius:12px;font-size:16px;margin:8px 0 4px;text-align:center}
-.tapbtn.tv{background:#7a3fd8}
+.note{padding:16px;color:#9ab;font-size:14px;text-align:center}
 </style>
 </head>
 <body>
-<header><a class="home" href="https://trailerparkproductions.net">&lsaquo; Home</a><h1>&#127950; Live Racing</h1><div class="sub" id="sub">loading&hellip;</div></header>
+<header><a class="home" href="https://trailerparkproductions.github.io/race-live/">&lsaquo; Home</a><img class="logo" src="https://trailerparkproductions.net/assets/tpp-logo.jpg" alt="Trailer Park Productions logo"><span class="ttl">Racing</span><div class="sub" id="sub"></div></header>
 <div id="list"></div>
 <script>
 var WS='https://api.github.com/repos/trailerparkproductions/race-live/commits?sha=live&per_page=1';var RW='https://raw.githubusercontent.com/trailerparkproductions/race-live/';
@@ -56,34 +51,19 @@ PL.prototype.load=function(ctx,cfg,cb){var u=ctx.url||'';
 return PL;}
 function hlsCfg(){var c={lowLatencyMode:true,manifestLoadingMaxRetry:4,manifestLoadingTimeOut:20000,manifestLoadingMaxRetryTimeout:10000,fragLoadingMaxRetry:6,fragLoadingTimeOut:30000,fragLoadingMaxRetryTimeout:15000,liveSyncDurationCount:3,backBufferLength:30};var L=mkLoader();if(L)c.loader=L;return c;}
 function render(){
-  var sched=(data&&data.schedule)||[],tv=(data&&data.tv)||[];
-  var sub=(data&&data.updated)?('updated '+data.updated):'loading\u2026';
-  var key=sched.map(function(s){return s.date+'|'+s.time+'|'+s.name+'|'+(s.play?'1':'0');}).join(';')+'#'+tv.map(function(t){return t.name+'|'+(t.play?'1':'0');}).join(';')+'#'+evs.map(function(e){return e.id;}).join(',');
+  var evs=(data&&data.events)||[];
+  var sub=(data&&data.updated)?('updated '+data.updated):'';
+  var key=evs.map(function(e){return e.id+':'+(e.play?'1':'0');}).join(';');
   if(!active&&key===lastKey){document.getElementById('sub').textContent=sub;return;}
   lastKey=key;
   if(active)return;
   document.getElementById('sub').textContent=sub;
   var out='';
-  var evs=(data&&data.events)||[];
   if(evs.length){
-    out+='<div class="sect">Live now</div>';
-    for(var k2=0;k2<evs.length;k2++)out+='<button class="tapbtn" data-key="ev:'+(evs[k2].id||evs[k2].name)+'">\u25b6 '+esc(evs[k2].name)+'</button>';
+    for(var i=0;i<evs.length;i++)out+='<button class="tapbtn" data-key="ev:'+(evs[i].id||evs[i].name)+'">\u25b6 '+esc(evs[i].name)+'</button>';
+  }else{
+    out='<div class="note">nothing live right now</div>';
   }
-  if(tv.length){
-    out+='<div class="sect">TV (test)</div>';
-    for(var j=0;j<tv.length;j++)out+='<button class="tapbtn tv" data-key="tv:'+(tv[j].id||tv[j].name)+'">\u25b6 Watch '+esc(tv[j].name)+'</button>';
-  }
-  if(sched.length){
-    out+='<div class="sect">Races</div>';
-    var lastDate='';
-    for(var i=0;i<sched.length;i++){
-      var s=sched[i];
-      if(s.date!==lastDate){out+='<div class="datehead">'+esc(s.date)+'</div>';lastDate=s.date;}
-      if(s.live&&s.play)out+='<button class="tapbtn" data-key="'+esc(s.id?('ev:'+s.id):('sc:'+i))+'">\u25b6 '+esc(s.name)+'</button>';
-      else out+='<div class="item"><span class="nm">'+esc(s.name)+'</span><span class="tm">'+esc(s.time||'')+'</span></div>';
-    }
-  }
-  if(!out)out='<div class="note">no events listed yet - check back soon</div>';
   var L=document.getElementById('list');L.innerHTML=out;
   var btns=L.querySelectorAll('button[data-key]');
   for(var b=0;b<btns.length;b++)(function(btn){

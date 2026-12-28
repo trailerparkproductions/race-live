@@ -24,14 +24,29 @@ video{width:100%;max-width:640px;display:block;border-radius:12px;background:#00
 <div id="list"></div>
 <script>
 var WS='https://api.github.com/repos/trailerparkproductions/race-live/commits?sha=live&per_page=1';var RW='https://raw.githubusercontent.com/trailerparkproductions/race-live/';
+var PX='https://tpp-race-proxy.glenlycx.workers.dev';
 var data=null,active=null,lastKey='';
 function kurl(id){var c=(data&&data.creds)||{};return 'http://kytv.xyz:80/live/'+(c.u||'')+'/'+(c.p||'')+'/'+id+'.m3u8';}
-function isRaw(u){return !!(u&&u.indexOf('/h/')>-1);}
+function isRaw(u){return !!(u&&/\.ts(\?|$)/.test(u));}
+function isHls(u){return !!(u&&/\.m3u8(\?|$)/.test(u));}
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function load(){return fetch(WS+'&cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(g){return fetch(RW+g[0].sha+'/stream.json',{cache:'no-store'}).then(function(r){return r.json();});}).then(function(d){data=d;render();pollswap();}).catch(function(){});}
 function current(id){var evs=(data&&data.events)||[];for(var k=0;k<evs.length;k++){if(evs[k].id===id)return evs[k];}return evs.length?evs[0]:null;}
 var ACTIVE={};
-function pollswap(){var a=ACTIVE[active];if(!a||a.swapping||!a.swap)return;var c=current(active);if(c&&isRaw(c.play)&&c.play!==a.lastPlay&&(Date.now()-a.lastPlayAt>90000)){a.swapping=true;a.swap(c.play);}}
+function pollswap(){var a=ACTIVE[active];if(!a||a.swapping||!a.swap)return;var c=current(active);if(c&&(isRaw(c.play)||isHls(c.play))&&c.play!==a.lastPlay&&(Date.now()-a.lastPlayAt>90000)){a.swapping=true;a.swap(c.play);}}
+function mkLoader(){var D=window.Hls&&Hls.DefaultConfig.loader;if(!D)return null;
+function PL(c){D.call(this,c);}
+PL.prototype=Object.create(D.prototype);
+PL.prototype.load=function(ctx,cfg,cb){var u=ctx.url||'';
+  if(u.indexOf(PX+'/h/')!==0){
+    var m=u.match(/^https?:\/\/([^\/]+)(\/.*)$/);
+    if(m&&/frontcdn\.me/.test(m[1])){ctx.url=PX+'/h/'+m[1]+m[2];}
+    else if(u.charAt(0)==='/'){ctx.url=PX+'/h/tilly.frontcdn.me:80'+u;}
+    else if(u.indexOf('http')!==0){ctx.url=PX+'/h/tilly.frontcdn.me:80/hls/'+u.replace(/^.*\//,'');}
+  }
+  return D.prototype.load.call(this,ctx,cfg,cb);};
+return PL;}
+function hlsCfg(){var c={lowLatencyMode:true,manifestLoadingMaxRetry:4,manifestLoadingTimeOut:20000,manifestLoadingMaxRetryTimeout:10000,fragLoadingMaxRetry:6,fragLoadingTimeOut:30000,fragLoadingMaxRetryTimeout:15000,liveSyncDurationCount:3,backBufferLength:30};var L=mkLoader();if(L)c.loader=L;return c;}
 function render(){
   var evs=(data&&data.events)||[];
   var sub=evs.length?('updated '+(data.updated||'')):'no live races right now';
@@ -43,7 +58,7 @@ function render(){
   var out='';
   for(var i=0;i<evs.length;i++){
     out+='<div class="item"><span class="badge">LIVE</span>'+esc(evs[i].name)+'</div>';
-    out+='<div class="vidwrap" id="w'+i+'"><button class="tapbtn" id="b'+i+'">▶ Tap to watch '+esc(evs[i].name)+'</button></div>';
+    out+='<div class="vidwrap" id="w'+i+'"><button class="tapbtn" id="b'+i+'">\u25b6 Tap to watch '+esc(evs[i].name)+'</button></div>';
     out+='<div class="note">plays right here on the page - if it ever stutters it reconnects on its own</div>';
   }
   if(!evs.length)out+='<div class="note">nothing live at the moment</div>';
@@ -51,48 +66,47 @@ function render(){
   for(var j=0;j<evs.length;j++)(function(ev,idx){
     document.getElementById('b'+idx).addEventListener('click',function(){
       var myBtn=this,wrap=document.getElementById('w'+idx);
-      var v=null,h=null,p=null,lastPlay=null,lastPlayAt=0,curTime=0,watchdog=null,swapping=false,retries=0,gaveUp=false,navigated=false;
+      var v=null,h=null,p=null,lastPlay=null,lastPlayAt=0,curTime=0,watchdog=null,swapping=false,recoving=false,retries=0,gaveUp=false,navigated=false;
       active=ev.id;ACTIVE[ev.id]={};
       myBtn.textContent='getting a fresh link…';
       function clean(){if(watchdog)clearInterval(watchdog);watchdog=null;if(h){try{h.destroy();}catch(e){}}h=null;if(p){try{p.destroy();}catch(e){}}p=null;}
       function setTxt(s){myBtn.textContent=s;}
       function giveUp(){gaveUp=true;clean();setTxt('');}
-      function swap(url){if(ACTIVE[ev.id]){ACTIVE[ev.id].swap=swap;}
-        swapping=true;lastPlay=url;lastPlayAt=Date.now();retries=0;clean();
+      function killMedia(){if(h){try{h.destroy();}catch(e){}}h=null;if(p){try{p.destroy();}catch(e){}}p=null;if(watchdog){clearInterval(watchdog);watchdog=null;}}
+      function play(url){
+        lastPlay=url;lastPlayAt=Date.now();retries=0;killMedia();
         if(isRaw(url)&&window.mpegts&&mpegts.getFeatureList().mseLivePlayback){
           p=mpegts.createPlayer({type:'mpegts',isLive:true,url:url},{enableStashBuffer:false,liveBufferLatencyChasing:true,lazyLoad:false});
           p.attachMediaElement(v);p.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
-          setTimeout(function(){swapping=false;if(v.readyState<3)recover();},6000);
-        }else{
-          var nativeOK=v&&v.canPlayType('application/vnd.apple.mpegurl');
-          if(nativeOK){v.src=url;var pr2=v.play();if(pr2&&pr2.catch)pr2.catch(function(){});setTimeout(function(){swapping=false;},400);}
-          else if(window.Hls&&Hls.isSupported()){
-            h=new Hls({lowLatencyMode:true,manifestLoadingMaxRetry:2,fragLoadingMaxRetry:4});
-            h.loadSource(url);h.attachMedia(v);
-            h.on(Hls.Events.MANIFEST_PARSED,function(){v.play();swapping=false;});
-            h.on(Hls.Events.ERROR,function(e2,d){if(d&&d.fatal&&!swapping)recover();});
-          }else{setTxt("couldn't connect, tap watch again");giveUp();return;}
-        }
+        }else if(window.Hls&&Hls.isSupported()){
+          h=new Hls(hlsCfg());h.loadSource(url);h.attachMedia(v);
+          h.on(Hls.Events.MANIFEST_PARSED,function(){v.play();swapping=false;});
+          h.on(Hls.Events.ERROR,function(e2,d){if(d&&d.fatal&&!swapping)recover();});
+        }else{navout(kurl(ev.id));}
+      }
+      function swap(url){if(ACTIVE[ev.id]){ACTIVE[ev.id].swap=swap;}
+        swapping=true;play(url);
+        setTimeout(function(){if(v&&v.readyState<3&&!gaveUp&&!navigated){swapping=false;if(isHls(url))recover();else if(!navigated)navout(kurl(ev.id));}else{swapping=false;}},8000);
       }
       function recover(){
-        if(swapping||gaveUp)return;
+        if(swapping||gaveUp||recoving)return;recoving=true;
         load().then(function(){
-          if(gaveUp)return;
+          recoving=false;
+          if(gaveUp||swapping)return;
           var ev2=current(ev.id);
-          if(ev2&&isRaw(ev2.play)&&ev2.play!==lastPlay){setTxt('reconnecting…');swap(ev2.play);}
-          else if(ev2&&ev2.play&&ev2.play!==lastPlay){setTxt('reconnecting…');swap(ev2.play);}
-          else if(ev2&&ev2.id){setTxt('reconnecting…');setTimeout(function(){if(!swapping&&!gaveUp)recover();},15000);}
-          else if(retries<8){retries++;setTxt('reconnecting…');setTimeout(recover,15000);}
+          if(ev2&&ev2.play&&(isRaw(ev2.play)||isHls(ev2.play))&&ev2.play!==lastPlay){setTxt('reconnecting…');swap(ev2.play);}
+          else if((ev2&&ev2.play&&ev2.play!==lastPlay)){setTxt('reconnecting…');swap(ev2.play);}
+          else if(retries<10){retries++;setTxt('reconnecting…');setTimeout(function(){if(!swapping&&!gaveUp)recover();},12000);}
           else{setTxt('');giveUp();}
         });
       }
       function navout(url){if(!navigated){navigated=true;window.location.href=url;}else recover();}
       function start(url){
-        lastPlay=url;lastPlayAt=Date.now();retries=0;setTxt('starting the stream…');
+        setTxt('starting the stream…');
         v=document.createElement('video');
         v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
         v.controls=true;v.autoplay=true;
-        v.addEventListener('error',function(){if(!swapping&&!gaveUp){if(!navigated)navout(kurl(ev.id));else recover();}});
+        v.addEventListener('error',function(){if(!swapping&&!gaveUp){if(isHls(url))recover();else if(!navigated)navout(kurl(ev.id));else recover();}});
         v.addEventListener('playing',function(){setTxt('');myBtn.style.display='none';
           if(!watchdog)watchdog=setInterval(function(){
             var t=v.currentTime;
@@ -101,23 +115,10 @@ function render(){
           },12000);
         });
         wrap.innerHTML='';wrap.appendChild(v);
-        if(isRaw(url)&&window.mpegts&&mpegts.getFeatureList().mseLivePlayback){
-          p=mpegts.createPlayer({type:'mpegts',isLive:true,url:url},{enableStashBuffer:false,liveBufferLatencyChasing:true,lazyLoad:false});
-          p.attachMediaElement(v);p.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
-          setTimeout(function(){if(v.readyState<3&&!swapping&&!gaveUp){if(!navigated)navout(kurl(ev.id));else recover();}},8000);
-        }else{
-          var nativeOK=v.canPlayType('application/vnd.apple.mpegurl');
-          if(nativeOK){v.src=url;var pr2=v.play();if(pr2&&pr2.catch)pr2.catch(function(){});}
-          else if(window.Hls&&Hls.isSupported()){
-            h=new Hls({lowLatencyMode:true,manifestLoadingMaxRetry:2,fragLoadingMaxRetry:4});
-            h.loadSource(url);h.attachMedia(v);
-            h.on(Hls.Events.MANIFEST_PARSED,function(){v.play();});
-            h.on(Hls.Events.ERROR,function(e2,d){if(d&&d.fatal&&!swapping)recover();});
-          }else{setTxt("couldn't connect, tap watch again");giveUp();return;}
-          setTimeout(function(){if(v.readyState<3&&!swapping&&!gaveUp){if(!navigated)navout(kurl(ev.id));else recover();}},8000);
-        }
+        play(url);
+        setTimeout(function(){if(v&&v.readyState<3&&!swapping&&!gaveUp){if(isHls(url))recover();else if(!navigated)navout(kurl(ev.id));else recover();}},10000);
       }
-      load().then(function(){var c=current(ev.id);if(c&&isRaw(c.play))start(c.play);else if(c&&c.id)start(kurl(c.id));else{setTxt('nothing live right now');giveUp();}});
+      load().then(function(){var c=current(ev.id);if(c&&(isRaw(c.play)||isHls(c.play)))start(c.play);else if(c&&c.id)navout(kurl(c.id));else{setTxt('nothing live right now');giveUp();}});
     });
   })(evs[j],j);
 }

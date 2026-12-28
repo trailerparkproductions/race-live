@@ -26,7 +26,8 @@ video{width:100%;max-width:640px;display:block;border-radius:12px;background:#00
 var WS='https://tpp-race-proxy.glenlycx.workers.dev/h/raw.githubusercontent.com/trailerparkproductions/race-live/live/stream.json';
 var data=null;
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
-function load(){return fetch(WS+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){data=d;render();}).catch(function(){document.getElementById('sub').textContent='loading…';});}
+function load(){return fetch(WS+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){data=d;render();}).catch(function(){});}
+function current(id){var evs=(data&&data.events)||[];for(var k=0;k<evs.length;k++){if(evs[k].id===id)return evs[k];}return evs.length?evs[0]:null;}
 function render(){
   var evs=(data&&data.events)||[];
   document.getElementById('sub').textContent=evs.length?('updated '+(data.updated||'')):'no live races right now';
@@ -39,55 +40,62 @@ function render(){
   document.getElementById('list').innerHTML=out;
   for(var j=0;j<evs.length;j++)(function(ev,idx){
     document.getElementById('b'+idx).addEventListener('click',function(){
-      var myBtn=this,wrap=document.getElementById('w'+idx),v=null,h=null,timer=null,n=0;
+      var myBtn=this,wrap=document.getElementById('w'+idx);
+      var v=null,h=null,stop=false,lastPlay=null,lastPlayAt=0,curTime=0,watchdog=null,swapping=false,retries=0;
       myBtn.textContent='getting a fresh link…';
-      function setStatus(s){myBtn.textContent=s;}
-      function cleanup(){if(timer)clearTimeout(timer);if(h){try{h.destroy();}catch(e){}h=null;}}
-      function fresh(n){return load().then(function(){
-        var cur=null,evs=(data&&data.events)||[];
-        for(var k=0;k<evs.length;k++)if(evs[k].id===ev.id)cur=evs[k];
-        if(!cur&&evs.length)cur=evs[0];
-        return cur?cur.play:null;
-      });}
+      function clean(){if(watchdog)clearInterval(watchdog);watchdog=null;if(h){try{h.destroy();}catch(e){}}h=null;}
+      function setTxt(s){myBtn.textContent=s;}
+      function swap(url){
+        swapping=true;lastPlay=url;lastPlayAt=Date.now();clean();
+        var nativeOK=v&&v.canPlayType('application/vnd.apple.mpegurl');
+        var attach=function(){swapping=false;};
+        if(nativeOK){
+          v.src=url;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+          setTimeout(attach,300);
+        }else if(window.Hls&&Hls.isSupported()){
+          h=new Hls({lowLatencyMode:true,manifestLoadingMaxRetry:2,fragLoadingMaxRetry:4});
+          h.loadSource(url);h.attachMedia(v);
+          h.on(Hls.Events.MANIFEST_PARSED,function(){v.play();attach();});
+          h.on(Hls.Events.ERROR,function(e2,d){if(d&&d.fatal&&!swapping)recover();});
+        }else{setTxt("couldn't connect, try again in a minute");return;}
+        if(!retries)setTxt('');
+      }
+      function recover(){
+        if(swapping)return;
+        load().then(function(){
+          var ev2=current(ev.id);
+          if(ev2&&ev2.play&&ev2.play!==lastPlay){retries=0;setTxt('reconnecting…');swap(ev2.play);}
+          else if(retries<8){retries++;setTxt('reconnecting…');setTimeout(recover,15000);}
+          else{setTxt('');}
+        });
+      }
       function start(url){
-        setStatus('starting the stream…');
+        lastPlay=url;lastPlayAt=Date.now();retries=0;setTxt('starting the stream…');
         v=document.createElement('video');
         v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
         v.controls=true;v.autoplay=true;
+        v.addEventListener('error',function(){if(!swapping)recover();});
+        v.addEventListener('playing',function(){setTxt('');myBtn.style.display='none';
+          if(!watchdog)watchdog=setInterval(function(){
+            var t=v.currentTime;
+            if(Math.abs(t-curTime)<0.4){if(!swapping)recover();}
+            curTime=t;
+          },12000);
+        });
+        wrap.innerHTML='';wrap.appendChild(v);
         var nativeOK=v.canPlayType('application/vnd.apple.mpegurl');
-        var usedHls=false;
-        function goHls(){
-          if(usedHls||!window.Hls||!Hls.isSupported())return false;
-          usedHls=true;cleanup();
+        if(nativeOK){
+          v.src=url;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+          setTimeout(function(){if(v.readyState<3&&!swapping){recover();}},8000);
+        }else if(window.Hls&&Hls.isSupported()){
           h=new Hls({lowLatencyMode:true,manifestLoadingMaxRetry:2,fragLoadingMaxRetry:4});
           h.loadSource(url);h.attachMedia(v);
           h.on(Hls.Events.MANIFEST_PARSED,function(){v.play();});
-          h.on(Hls.Events.ERROR,function(e2,d){
-            if(d&&d.fatal){
-              if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&d.details===Hls.ErrorDetails.MANIFEST_LOAD_ERROR){retry();}
-              else{cleanup();retry();}
-            }
-          });
-          return true;
-        }
-        function retry(){
-          cleanup();
-          if(v&&v.parentNode)v.parentNode.removeChild(v);v=null;
-          if(n<4){n++;setStatus('grabbing a fresh link…');timer=setTimeout(function(){fresh(n).then(function(u2){if(u2)start(u2);else{setStatus('nothing live right now');}});},15000);}
-          else setStatus("couldn't connect, try again in a minute");
-        }
-        if(nativeOK){
-          v.src=url;v.addEventListener('error',function(){if(!usedHls){if(!goHls())retry();}},{once:false});
-          v.addEventListener('playing',function(){setStatus('');myBtn.style.display='none';cleanup();});
-          wrap.innerHTML='';wrap.appendChild(v);
-          var pr=v.play();if(pr&&pr.catch)pr.catch(function(){goHls();});
-          timer=setTimeout(function(){if(v.readyState<3&&!usedHls){if(!goHls())retry();}},6000);
-        }else{
-          if(!goHls())retry();
-          else{wrap.innerHTML='';wrap.appendChild(v);}
-        }
+          h.on(Hls.Events.ERROR,function(e2,d){if(d&&d.fatal&&!swapping)recover();});
+          setTimeout(function(){if(v.readyState<3&&!swapping)recover();},8000);
+        }else{setTxt("couldn't connect, try again in a minute");}
       }
-      fresh(0).then(function(u){if(u)start(u);else setStatus('nothing live right now');});
+      load().then(function(){var c=current(ev.id);if(c&&c.play)start(c.play);else setTxt('nothing live right now');});
     });
   })(evs[j],j);
 }

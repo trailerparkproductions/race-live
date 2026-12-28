@@ -23,7 +23,7 @@ video{width:100%;max-width:640px;display:block;border-radius:12px;background:#00
 <header><h1>🏁 Live Racing</h1><div class="sub" id="sub">loading…</div></header>
 <div id="list"></div>
 <script>
-var WS='https://tpp-race-proxy.glenlycx.workers.dev/h/raw.githubusercontent.com/trailerparkproductions/race-live/live/stream.json';
+var WS='https://raw.githubusercontent.com/trailerparkproductions/race-live/live/stream.json';
 var data=null,active=null,lastKey='';
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function load(){return fetch(WS+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){data=d;render();}).catch(function(){});}

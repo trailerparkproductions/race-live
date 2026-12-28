@@ -14,7 +14,7 @@ EXCL = ['no event', 'on-board', 'onboard', 'driver tracker', 'tracker', 'tech ta
 DAYS = 'Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday'
 
 def sh(args, cwd=None):
-    return subprocess.run(args, capture_output=True, text=True, cwd=cwd, timeout=120)
+    return subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=cwd, timeout=120)
 
 def fetch(url):
     return sh(['curl', '-sk', '-m', '20', '-A', UA, url]).stdout
@@ -62,6 +62,7 @@ def test(url):
 
 def clean(seg):
     t = re.sub(r'^\s*-\s*', '', seg)
+    t = re.sub(r'^\(?[LR]\)?\s*-\s*', '', t)
     t = re.sub(r'\s+', ' ', t).strip(' -,.:;|')
     return t
 

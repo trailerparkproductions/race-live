@@ -58,12 +58,17 @@ function hlsCfg(){var c={lowLatencyMode:true,manifestLoadingMaxRetry:4,manifestL
 function render(){
   var sched=(data&&data.schedule)||[],tv=(data&&data.tv)||[];
   var sub=(data&&data.updated)?('updated '+data.updated):'loading\u2026';
-  var key=sched.map(function(s){return s.date+'|'+s.time+'|'+s.name+'|'+(s.play?'1':'0');}).join(';')+'#'+tv.map(function(t){return t.name+'|'+(t.play?'1':'0');}).join(';');
+  var key=sched.map(function(s){return s.date+'|'+s.time+'|'+s.name+'|'+(s.play?'1':'0');}).join(';')+'#'+tv.map(function(t){return t.name+'|'+(t.play?'1':'0');}).join(';')+'#'+evs.map(function(e){return e.id;}).join(',');
   if(!active&&key===lastKey){document.getElementById('sub').textContent=sub;return;}
   lastKey=key;
   if(active)return;
   document.getElementById('sub').textContent=sub;
   var out='';
+  var evs=(data&&data.events)||[];
+  if(evs.length){
+    out+='<div class="sect">Live now</div>';
+    for(var k2=0;k2<evs.length;k2++)out+='<button class="tapbtn" data-key="ev:'+(evs[k2].id||evs[k2].name)+'">\u25b6 '+esc(evs[k2].name)+'</button>';
+  }
   if(tv.length){
     out+='<div class="sect">TV (test)</div>';
     for(var j=0;j<tv.length;j++)out+='<button class="tapbtn tv" data-key="tv:'+(tv[j].id||tv[j].name)+'">\u25b6 Watch '+esc(tv[j].name)+'</button>';
@@ -75,7 +80,6 @@ function render(){
       var s=sched[i];
       if(s.date!==lastDate){out+='<div class="datehead">'+esc(s.date)+'</div>';lastDate=s.date;}
       if(s.live&&s.play)out+='<button class="tapbtn" data-key="'+esc(s.id?('ev:'+s.id):('sc:'+i))+'">\u25b6 '+esc(s.name)+'</button>';
-      else if(s.live)out+='<div class="item"><span class="nm">'+esc(s.name)+'</span><span class="tm"><span class="badge">LIVE</span></span></div>';
       else out+='<div class="item"><span class="nm">'+esc(s.name)+'</span><span class="tm">'+esc(s.time||'')+'</span></div>';
     }
   }

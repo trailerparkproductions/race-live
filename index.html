@@ -23,10 +23,10 @@ video{width:100%;max-width:640px;display:block;border-radius:12px;background:#00
 <header><h1>🏁 Live Racing</h1><div class="sub" id="sub">loading…</div></header>
 <div id="list"></div>
 <script>
-var WS='https://raw.githubusercontent.com/trailerparkproductions/race-live/live/stream.json';
+var WS='https://api.github.com/repos/trailerparkproductions/race-live/commits?sha=live&per_page=1';var RW='https://raw.githubusercontent.com/trailerparkproductions/race-live/';
 var data=null,active=null,lastKey='';
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
-function load(){return fetch(WS+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){data=d;render();}).catch(function(){});}
+function load(){return fetch(WS+'&cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(g){return fetch(RW+g[0].sha+'/stream.json',{cache:'no-store'}).then(function(r){return r.json();});}).then(function(d){data=d;render();}).catch(function(){});}
 function current(id){var evs=(data&&data.events)||[];for(var k=0;k<evs.length;k++){if(evs[k].id===id)return evs[k];}return evs.length?evs[0]:null;}
 function render(){
   var evs=(data&&data.events)||[];

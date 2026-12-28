@@ -94,7 +94,7 @@ function render(){
           recoving=false;
           if(gaveUp||swapping)return;
           var ev2=current(ev.id);
-          if(ev2&&ev2.play&&(isRaw(ev2.play)||isHls(ev2.play))&&ev2.play!==lastPlay){setTxt('reconnecting…');swap(ev2.play);}
+          if(ev2&&ev2.play&&ev2.play!==lastPlay){setTxt('reconnecting…');swap(ev2.play);}
           else if((ev2&&ev2.play&&ev2.play!==lastPlay)){setTxt('reconnecting…');swap(ev2.play);}
           else if(retries<10){retries++;setTxt('reconnecting…');setTimeout(function(){if(!swapping&&!gaveUp)recover();},12000);}
           else{setTxt('');giveUp();}

@@ -7,20 +7,25 @@
 <title>Live Racing</title>
 <style>
 html,body{margin:0;padding:0;background:#0b0f14;color:#eee;font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif}
-header{padding:18px 16px 10px;text-align:center}
+header{padding:14px 16px 10px;text-align:center;position:relative}
+.home{position:absolute;left:12px;top:16px;color:#7db4e8;text-decoration:none;font-size:15px;padding:6px 12px;background:#141c26;border-radius:10px}
 h1{font-size:22px;margin:0 0 4px}
 .sub{color:#8aa;font-size:13px}
 #list{padding:6px 12px 40px}
-.item{background:#141c26;border-radius:12px;padding:16px;margin:10px 0;font-size:17px}
-.badge{display:inline-block;background:#c0392b;color:#fff;font-size:11px;padding:2px 8px;border-radius:8px;margin-right:8px;vertical-align:middle}
-.vidwrap{margin:0;padding:0 12px 24px}
+.datehead{color:#7db4e8;font-size:13px;margin:16px 4px 4px;font-weight:600;text-align:left}
+.item{background:#141c26;border-radius:12px;padding:14px 16px;margin:8px 0;font-size:16px;display:flex;align-items:center;gap:10px}
+.item .nm{flex:1}
+.item .tm{color:#8aa;font-size:13px;white-space:nowrap}
+.badge{display:inline-block;background:#c0392b;color:#fff;font-size:11px;padding:2px 8px;border-radius:8px}
+.sect{color:#8aa;font-size:12px;margin:18px 4px 4px;text-transform:uppercase;letter-spacing:1px}
+.vidwrap{margin:0;padding:0 12px 8px}
 video{width:100%;max-width:640px;display:block;border-radius:12px;background:#000}
-.tapbtn{display:block;width:100%;max-width:640px;padding:16px;background:#1d6fd8;color:#fff;border:0;border-radius:12px;font-size:17px}
-.note{padding:0 16px 20px;color:#9ab;font-size:13px;text-align:center}
+.tapbtn{display:block;width:100%;max-width:640px;padding:14px;background:#1d6fd8;color:#fff;border:0;border-radius:12px;font-size:16px;margin:8px 0 4px;text-align:center}
+.tapbtn.tv{background:#7a3fd8}
 </style>
 </head>
 <body>
-<header><h1>🏁 Live Racing</h1><div class="sub" id="sub">loading…</div></header>
+<header><a class="home" href="https://trailerparkproductions.net">&lsaquo; Home</a><h1>&#127950; Live Racing</h1><div class="sub" id="sub">loading&hellip;</div></header>
 <div id="list"></div>
 <script>
 var WS='https://api.github.com/repos/trailerparkproductions/race-live/commits?sha=live&per_page=1';var RW='https://raw.githubusercontent.com/trailerparkproductions/race-live/';
@@ -28,10 +33,13 @@ var PX='https://tpp-race-proxy.glenlycx.workers.dev';
 var data=null,active=null,lastKey='';
 function kurl(id){var c=(data&&data.creds)||{};return 'http://kytv.xyz:80/live/'+(c.u||'')+'/'+(c.p||'')+'/'+id+'.m3u8';}
 function isRaw(u){return !!(u&&/\.ts(\?|$)/.test(u));}
-
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function load(){return fetch(WS+'&cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(g){return fetch(RW+g[0].sha+'/stream.json',{cache:'no-store'}).then(function(r){return r.json();});}).then(function(d){data=d;render();pollswap();}).catch(function(){});}
-function current(id){var evs=(data&&data.events)||[];for(var k=0;k<evs.length;k++){if(evs[k].id===id)return evs[k];}return evs.length?evs[0]:null;}
+function allItems(){var a=(data&&data.events)||[],t=(data&&data.tv)||[],out=[];
+  for(var i=0;i<a.length;i++)out.push({key:'ev:'+(a[i].id||a[i].name),ev:a[i]});
+  for(var j=0;j<t.length;j++)out.push({key:'tv:'+(t[j].id||t[j].name),ev:t[j]});
+  return out;}
+function current(key){var it=allItems();for(var k=0;k<it.length;k++)if(it[k].key===key)return it[k].ev;return null;}
 var ACTIVE={};
 function pollswap(){var a=ACTIVE[active];if(!a||a.swapping||!a.swap)return;var c=current(active);if(c&&c.play&&c.play!==a.lastPlay&&(Date.now()-a.lastPlayAt>90000)){a.swapping=true;a.swap(c.play);}}
 function mkLoader(){var D=window.Hls&&Hls.DefaultConfig.loader;if(!D)return null;
@@ -48,79 +56,93 @@ PL.prototype.load=function(ctx,cfg,cb){var u=ctx.url||'';
 return PL;}
 function hlsCfg(){var c={lowLatencyMode:true,manifestLoadingMaxRetry:4,manifestLoadingTimeOut:20000,manifestLoadingMaxRetryTimeout:10000,fragLoadingMaxRetry:6,fragLoadingTimeOut:30000,fragLoadingMaxRetryTimeout:15000,liveSyncDurationCount:3,backBufferLength:30};var L=mkLoader();if(L)c.loader=L;return c;}
 function render(){
-  var evs=(data&&data.events)||[];
-  var sub=evs.length?('updated '+(data.updated||'')):'no live races right now';
-  var key=evs.map(function(e){return e.id+':'+e.name;}).join('|');
+  var sched=(data&&data.schedule)||[],tv=(data&&data.tv)||[];
+  var sub=(data&&data.updated)?('updated '+data.updated):'loading\u2026';
+  var key=sched.map(function(s){return s.date+'|'+s.time+'|'+s.name+'|'+(s.play?'1':'0');}).join(';')+'#'+tv.map(function(t){return t.name+'|'+(t.play?'1':'0');}).join(';');
   if(!active&&key===lastKey){document.getElementById('sub').textContent=sub;return;}
   lastKey=key;
-  document.getElementById('sub').textContent=sub;
   if(active)return;
+  document.getElementById('sub').textContent=sub;
   var out='';
-  for(var i=0;i<evs.length;i++){
-    out+='<div class="item"><span class="badge">LIVE</span>'+esc(evs[i].name)+'</div>';
-    out+='<div class="vidwrap" id="w'+i+'"><button class="tapbtn" id="b'+i+'">\u25b6 Tap to watch '+esc(evs[i].name)+'</button></div>';
-    out+='<div class="note">plays right here on the page - if it ever stutters it reconnects on its own</div>';
+  if(tv.length){
+    out+='<div class="sect">TV (test)</div>';
+    for(var j=0;j<tv.length;j++)out+='<button class="tapbtn tv" data-key="tv:'+(tv[j].id||tv[j].name)+'">\u25b6 Watch '+esc(tv[j].name)+'</button>';
   }
-  if(!evs.length)out+='<div class="note">nothing live at the moment</div>';
-  document.getElementById('list').innerHTML=out;
-  for(var j=0;j<evs.length;j++)(function(ev,idx){
-    document.getElementById('b'+idx).addEventListener('click',function(){
-      var myBtn=this,wrap=document.getElementById('w'+idx);
-      var v=null,h=null,p=null,lastPlay=null,lastPlayAt=0,curTime=0,watchdog=null,swapping=false,recoving=false,retries=0,gaveUp=false,navigated=false;
-      active=ev.id;ACTIVE[ev.id]={};
-      myBtn.textContent='getting a fresh link…';
-      function clean(){if(watchdog)clearInterval(watchdog);watchdog=null;if(h){try{h.destroy();}catch(e){}}h=null;if(p){try{p.destroy();}catch(e){}}p=null;}
-      function setTxt(s){myBtn.textContent=s;}
-      function giveUp(){gaveUp=true;clean();setTxt('');}
-      function killMedia(){if(h){try{h.destroy();}catch(e){}}h=null;if(p){try{p.destroy();}catch(e){}}p=null;if(watchdog){clearInterval(watchdog);watchdog=null;}}
-      function play(url){
-        lastPlay=url;lastPlayAt=Date.now();retries=0;killMedia();
-        if(isRaw(url)&&window.mpegts&&mpegts.getFeatureList().mseLivePlayback){
-          p=mpegts.createPlayer({type:'mpegts',isLive:true,url:url},{enableStashBuffer:false,liveBufferLatencyChasing:true,lazyLoad:false});
-          p.attachMediaElement(v);p.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
-        }else if(window.Hls&&Hls.isSupported()){
-          h=new Hls(hlsCfg());h.loadSource(url);h.attachMedia(v);
-          h.on(Hls.Events.MANIFEST_PARSED,function(){v.play();swapping=false;});
-          h.on(Hls.Events.ERROR,function(e2,d){if(d&&d.fatal&&!swapping)recover();});
-        }else{navout(kurl(ev.id));}
-      }
-      function swap(url){if(ACTIVE[ev.id]){ACTIVE[ev.id].swap=swap;}
-        swapping=true;play(url);
-        setTimeout(function(){if(v&&v.readyState<3&&!gaveUp&&!navigated){swapping=false;if(!isRaw(url))recover();else if(!navigated)navout(kurl(ev.id));}else{swapping=false;}},8000);
-      }
-      function recover(){
-        if(swapping||gaveUp||recoving)return;recoving=true;
-        load().then(function(){
-          recoving=false;
-          if(gaveUp||swapping)return;
-          var ev2=current(ev.id);
-          if(ev2&&ev2.play&&ev2.play!==lastPlay){setTxt('reconnecting…');swap(ev2.play);}
-          else if((ev2&&ev2.play&&ev2.play!==lastPlay)){setTxt('reconnecting…');swap(ev2.play);}
-          else if(retries<10){retries++;setTxt('reconnecting…');setTimeout(function(){if(!swapping&&!gaveUp)recover();},12000);}
-          else{setTxt('');giveUp();}
-        });
-      }
-      function navout(url){if(!navigated){navigated=true;window.location.href=url;}else recover();}
-      function start(url){
-        setTxt('starting the stream…');
-        v=document.createElement('video');
-        v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
-        v.controls=true;v.autoplay=true;
-        v.addEventListener('error',function(){if(!swapping&&!gaveUp){if(!isRaw(url))recover();else if(!navigated)navout(kurl(ev.id));else recover();}});
-        v.addEventListener('playing',function(){setTxt('');myBtn.style.display='none';
-          if(!watchdog)watchdog=setInterval(function(){
-            var t=v.currentTime;
-            if(Math.abs(t-curTime)<0.4&&!v.paused){if(!swapping)recover();}
-            curTime=t;
-          },12000);
-        });
-        wrap.innerHTML='';wrap.appendChild(v);
-        play(url);
-        setTimeout(function(){if(v&&v.readyState<3&&!swapping&&!gaveUp){if(!isRaw(url))recover();else if(!navigated)navout(kurl(ev.id));else recover();}},10000);
-      }
-      load().then(function(){var c=current(ev.id);if(c&&c.play)start(c.play);else if(c&&c.id)navout(kurl(c.id));else{setTxt('nothing live right now');giveUp();}});
+  if(sched.length){
+    out+='<div class="sect">Races</div>';
+    var lastDate='';
+    for(var i=0;i<sched.length;i++){
+      var s=sched[i];
+      if(s.date!==lastDate){out+='<div class="datehead">'+esc(s.date)+'</div>';lastDate=s.date;}
+      if(s.live&&s.play)out+='<button class="tapbtn" data-key="'+esc(s.id?('ev:'+s.id):('sc:'+i))+'">\u25b6 '+esc(s.name)+'</button>';
+      else if(s.live)out+='<div class="item"><span class="nm">'+esc(s.name)+'</span><span class="tm"><span class="badge">LIVE</span></span></div>';
+      else out+='<div class="item"><span class="nm">'+esc(s.name)+'</span><span class="tm">'+esc(s.time||'')+'</span></div>';
+    }
+  }
+  if(!out)out='<div class="note">no events listed yet - check back soon</div>';
+  var L=document.getElementById('list');L.innerHTML=out;
+  var btns=L.querySelectorAll('button[data-key]');
+  for(var b=0;b<btns.length;b++)(function(btn){
+    var k=btn.getAttribute('data-key');
+    btn.addEventListener('click',function(){playItem(k,btn);});
+  })(btns[b]);
+}
+function playItem(key,btn){
+  var myBtn=btn,wrap=null;
+  var v=null,h=null,p=null,lastPlay=null,lastPlayAt=0,curTime=0,watchdog=null,swapping=false,recoving=false,retries=0,gaveUp=false,navigated=false;
+  active=key;ACTIVE[key]={};
+  function clean(){if(watchdog)clearInterval(watchdog);watchdog=null;if(h){try{h.destroy();}catch(e){}}h=null;if(p){try{p.destroy();}catch(e){}}p=null;}
+  function setTxt(s){myBtn.textContent=s;}
+  function giveUp(){gaveUp=true;clean();if(wrap&&wrap.parentNode){wrap.parentNode.removeChild(wrap);}wrap=null;v=null;setTxt('\u25b6 watch again');}
+  function killMedia(){if(h){try{h.destroy();}catch(e){}}h=null;if(p){try{p.destroy();}catch(e){}}p=null;if(watchdog){clearInterval(watchdog);watchdog=null;}}
+  function fallbackUrl(){var ev=current(key);return ev&&ev.id?kurl(ev.id):(ev&&ev.play?ev.play:'');}
+  function play(url){
+    lastPlay=url;lastPlayAt=Date.now();ACTIVE[key].lastPlay=url;retries=0;killMedia();
+    if(window.Hls&&Hls.isSupported()){
+      h=new Hls(hlsCfg());h.loadSource(url);h.attachMedia(v);
+      h.on(Hls.Events.MANIFEST_PARSED,function(){v.play();swapping=false;});
+      h.on(Hls.Events.ERROR,function(e2,d){if(d&&d.fatal&&!swapping)recover();});
+    }else if(isRaw(url)&&window.mpegts&&mpegts.getFeatureList().mseLivePlayback){
+      p=mpegts.createPlayer({type:'mpegts',isLive:true,url:url},{enableStashBuffer:false,liveBufferLatencyChasing:true,lazyLoad:false});
+      p.attachMediaElement(v);p.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+    }else{navout(fallbackUrl());}
+  }
+  function swap(url){ACTIVE[key].swap=swap;
+    swapping=true;play(url);
+    setTimeout(function(){if(v&&v.readyState<3&&!gaveUp&&!navigated){swapping=false;if(!isRaw(url))recover();else navout(fallbackUrl());}else{swapping=false;}},8000);
+  }
+  function recover(){
+    if(swapping||gaveUp||recoving)return;recoving=true;
+    load().then(function(){
+      recoving=false;
+      if(gaveUp||swapping)return;
+      var ev2=current(key);
+      if(ev2&&ev2.play&&ev2.play!==lastPlay){setTxt('reconnecting\u2026');swap(ev2.play);}
+      else if(retries<10){retries++;setTxt('reconnecting\u2026');setTimeout(function(){if(!swapping&&!gaveUp)recover();},12000);}
+      else{setTxt('');giveUp();}
     });
-  })(evs[j],j);
+  }
+  function navout(url){if(!navigated&&url){navigated=true;window.location.href=url;}else recover();}
+  function start(url){
+    setTxt('starting the stream\u2026');
+    v=document.createElement('video');
+    v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+    v.controls=true;v.autoplay=true;
+    v.addEventListener('error',function(){if(!swapping&&!gaveUp){if(!isRaw(url))recover();else navout(fallbackUrl());}});
+    v.addEventListener('playing',function(){setTxt('');myBtn.style.display='none';
+      if(!watchdog)watchdog=setInterval(function(){
+        var t=v.currentTime;
+        if(Math.abs(t-curTime)<0.4&&!v.paused){if(!swapping)recover();}
+        curTime=t;
+      },12000);
+    });
+    wrap=document.createElement('div');wrap.className='vidwrap';
+    myBtn.parentNode.insertBefore(wrap,myBtn);
+    wrap.appendChild(v);
+    play(url);
+    setTimeout(function(){if(v&&v.readyState<3&&!swapping&&!gaveUp){if(!isRaw(url))recover();else navout(fallbackUrl());}},10000);
+  }
+  load().then(function(){var ev=current(key);if(ev&&ev.play)start(ev.play);else if(ev&&ev.id)navout(kurl(ev.id));else{setTxt('no link yet - tap again shortly');active=null;delete ACTIVE[key];}});
 }
 load();setInterval(load,60000);
 </script>

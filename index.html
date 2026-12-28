@@ -89,11 +89,11 @@ function playItem(key,btn){
     }else if(isRaw(url)&&window.mpegts&&mpegts.getFeatureList().mseLivePlayback){
       p=mpegts.createPlayer({type:'mpegts',isLive:true,url:url},{enableStashBuffer:false,liveBufferLatencyChasing:true,lazyLoad:false});
       p.attachMediaElement(v);p.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
-    }else{navout(fallbackUrl());}
+    }else{v.src=url;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
   }
   function swap(url){ACTIVE[key].swap=swap;
     swapping=true;play(url);
-    setTimeout(function(){if(v&&v.readyState<3&&!gaveUp&&!navigated){swapping=false;if(!isRaw(url))recover();else navout(fallbackUrl());}else{swapping=false;}},8000);
+    setTimeout(function(){if(v&&v.readyState<3&&!gaveUp&&!navigated){swapping=false;recover();}else{swapping=false;}},8000);
   }
   function recover(){
     if(swapping||gaveUp||recoving)return;recoving=true;
@@ -106,13 +106,13 @@ function playItem(key,btn){
       else{setTxt('');giveUp();}
     });
   }
-  function navout(url){if(!navigated&&url){navigated=true;window.location.href=url;}else recover();}
+  function navout(url){recover();}
   function start(url){
     setTxt('starting the stream\u2026');
     v=document.createElement('video');
     v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
     v.controls=true;v.autoplay=true;
-    v.addEventListener('error',function(){if(!swapping&&!gaveUp){if(!isRaw(url))recover();else navout(fallbackUrl());}});
+    v.addEventListener('error',function(){if(!swapping&&!gaveUp){recover();}});
     v.addEventListener('playing',function(){setTxt('');myBtn.style.display='none';
       if(!watchdog)watchdog=setInterval(function(){
         var t=v.currentTime;
@@ -124,9 +124,9 @@ function playItem(key,btn){
     myBtn.parentNode.insertBefore(wrap,myBtn);
     wrap.appendChild(v);
     play(url);
-    setTimeout(function(){if(v&&v.readyState<3&&!swapping&&!gaveUp){if(!isRaw(url))recover();else navout(fallbackUrl());}},10000);
+    setTimeout(function(){if(v&&v.readyState<3&&!swapping&&!gaveUp){recover();},10000);
   }
-  load().then(function(){var ev=current(key);if(ev&&ev.play)start(ev.play);else if(ev&&ev.id)navout(kurl(ev.id));else{setTxt('no link yet - tap again shortly');active=null;delete ACTIVE[key];}});
+  load().then(function(){var ev=current(key);if(ev&&ev.play)start(ev.play);else if(ev&&ev.id)start(kurl(ev.id));else{setTxt('no link yet - tap again shortly');active=null;delete ACTIVE[key];}});
 }
 load();setInterval(load,60000);
 </script>

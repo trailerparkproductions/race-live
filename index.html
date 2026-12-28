@@ -42,6 +42,7 @@ function render(){
   for(var i=0;i<evs.length;i++){
     out+='<div class="item"><span class="badge">LIVE</span>'+esc(evs[i].name)+'</div>';
     out+='<div class="vidwrap" id="w'+i+'"><button class="tapbtn" id="b'+i+'">▶ Tap to watch '+esc(evs[i].name)+'</button></div>';
+    out+='<div class="note">link refreshes every tap - if the picture freezes, come back and tap again</div>';
   }
   if(!evs.length)out+='<div class="note">nothing live at the moment</div>';
   document.getElementById('list').innerHTML=out;

@@ -23,15 +23,14 @@ video{width:100%;max-width:640px;display:block;border-radius:12px;background:#00
 <header><h1>🏁 Live Racing</h1><div class="sub" id="sub">loading…</div></header>
 <div id="list"></div>
 <script>
-var WS='https://trailerparkproductions.github.io/race-live/stream.json';
-var names=['Tulsa Shootout'];
-function isRace(n){n=(n||'').toLowerCase();for(var i=0;i<names.length;i++)if(n.indexOf(names[i].toLowerCase())>=0)return true;return false;}
-function toM3u8(u){return u.replace('http://kytv.xyz:80','https://kytv.xyz').replace(/\.ts($|\?)/,'.m3u8$1');}
-function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
-function render(d){
-  var evs=(d.events||[]).filter(function(e){return isRace(e.name);});
+var WS='https://tpp-race-proxy.glenlycx.workers.dev/h/raw.githubusercontent.com/trailerparkproductions/race-live/live/stream.json';
+var data=null;
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function load(){return fetch(WS+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){data=d;render();}).catch(function(){document.getElementById('sub').textContent='loading…';});}
+function render(){
+  var evs=(data&&data.events)||[];
+  document.getElementById('sub').textContent=evs.length?('updated '+(data.updated||'')):'no live races right now';
   var out='';
-  document.getElementById('sub').textContent=evs.length?('updated '+d.updated):'no live races right now';
   for(var i=0;i<evs.length;i++){
     out+='<div class="item"><span class="badge">LIVE</span>'+esc(evs[i].name)+'</div>';
     out+='<div class="vidwrap" id="w'+i+'"><button class="tapbtn" id="b'+i+'">▶ Tap to watch '+esc(evs[i].name)+'</button></div>';
@@ -40,36 +39,59 @@ function render(d){
   document.getElementById('list').innerHTML=out;
   for(var j=0;j<evs.length;j++)(function(ev,idx){
     document.getElementById('b'+idx).addEventListener('click',function(){
-      var wrap=document.getElementById('w'+idx);
-      var myBtn=this;
-      myBtn.textContent='connecting…';
-      var url=toM3u8(ev.url);
-      var v=document.createElement('video');
-      v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
-      v.controls=true;v.autoplay=true;
-      v.innerHTML='<source src="'+url+'" type="application/x-mpegurl">';
-      v.addEventListener('playing',function(){myBtn.style.display='none';});
-      v.addEventListener('error',fallback,{once:false});
-      var tried=0;
-      function fallback(){
-        if(tried)return;tried=1;
-        v.removeEventListener('error',fallback);
-        if(window.Hls&&Hls.isSupported()){
-          myBtn.textContent='connecting…';
-          var h=new Hls({lowLatencyMode:true,manifestLoadingMaxRetry:4,fragLoadingMaxRetry:6});
+      var myBtn=this,wrap=document.getElementById('w'+idx),v=null,h=null,timer=null,n=0;
+      myBtn.textContent='getting a fresh link…';
+      function setStatus(s){myBtn.textContent=s;}
+      function cleanup(){if(timer)clearTimeout(timer);if(h){try{h.destroy();}catch(e){}h=null;}}
+      function fresh(n){return load().then(function(){
+        var cur=null,evs=(data&&data.events)||[];
+        for(var k=0;k<evs.length;k++)if(evs[k].id===ev.id)cur=evs[k];
+        if(!cur&&evs.length)cur=evs[0];
+        return cur?cur.play:null;
+      });}
+      function start(url){
+        setStatus('starting the stream…');
+        v=document.createElement('video');
+        v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+        v.controls=true;v.autoplay=true;
+        var nativeOK=v.canPlayType('application/vnd.apple.mpegurl');
+        var usedHls=false;
+        function goHls(){
+          if(usedHls||!window.Hls||!Hls.isSupported())return false;
+          usedHls=true;cleanup();
+          h=new Hls({lowLatencyMode:true,manifestLoadingMaxRetry:2,fragLoadingMaxRetry:4});
           h.loadSource(url);h.attachMedia(v);
           h.on(Hls.Events.MANIFEST_PARSED,function(){v.play();});
-          h.on(Hls.Events.ERROR,function(e,data){if(data&&data.fatal){myBtn.textContent='couldn\u2019t connect, try again in a minute';}});
-        }else{myBtn.textContent='couldn\u2019t connect, try again in a minute';}
+          h.on(Hls.Events.ERROR,function(e2,d){
+            if(d&&d.fatal){
+              if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&d.details===Hls.ErrorDetails.MANIFEST_LOAD_ERROR){retry();}
+              else{cleanup();retry();}
+            }
+          });
+          return true;
+        }
+        function retry(){
+          cleanup();
+          if(v&&v.parentNode)v.parentNode.removeChild(v);v=null;
+          if(n<4){n++;setStatus('grabbing a fresh link…');timer=setTimeout(function(){fresh(n).then(function(u2){if(u2)start(u2);else{setStatus('nothing live right now');}});},15000);}
+          else setStatus("couldn't connect, try again in a minute");
+        }
+        if(nativeOK){
+          v.src=url;v.addEventListener('error',function(){if(!usedHls){if(!goHls())retry();}},{once:false});
+          v.addEventListener('playing',function(){setStatus('');myBtn.style.display='none';cleanup();});
+          wrap.innerHTML='';wrap.appendChild(v);
+          var pr=v.play();if(pr&&pr.catch)pr.catch(function(){goHls();});
+          timer=setTimeout(function(){if(v.readyState<3&&!usedHls){if(!goHls())retry();}},6000);
+        }else{
+          if(!goHls())retry();
+          else{wrap.innerHTML='';wrap.appendChild(v);}
+        }
       }
-      wrap.innerHTML='';wrap.appendChild(v);
-      var p=v.play();if(p&&p.catch)p.catch(function(){ /* iOS: user taps play on controls */ });
-      setTimeout(function(){ if(v.readyState<3) fallback(); },7000);
+      fresh(0).then(function(u){if(u)start(u);else setStatus('nothing live right now');});
     });
   })(evs[j],j);
 }
-function load(){fetch(WS+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(render).catch(function(){document.getElementById('sub').textContent='couldn\u2019t load, tap to retry';});}
-load();setInterval(load,120000);
+load();setInterval(load,60000);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" async></script>
 </body>

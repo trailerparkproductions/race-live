@@ -29,48 +29,38 @@ http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517742.ts
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517480.ts
 #EXTINF:-1 tvg-id="fox7wsvn.us" group-title="TV Channels",ABC 18 Miami
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/3127217.ts
-#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 Cheers
-http://kytv.xyz:80/388797.ts
-#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 Everybody Loves Raymond
-http://kytv.xyz:80/1039836.ts
-#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 Frasier
-http://kytv.xyz:80/1001927.ts
-#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 Modern Family
-http://kytv.xyz:80/1862100.ts
-#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 The Fresh Prince of Bel-Air
-http://kytv.xyz:80/1002107.ts
-#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 The King Of Queens
-http://kytv.xyz:80/218413.ts
-#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 Two and a Half Men
-http://kytv.xyz:80/1002159.ts
 #EXTINF:-1 tvg-id="fox29wflx.us" group-title="TV Channels",ABC 25 West Palm Beach/Fort Pierce
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517504.ts
 #EXTINF:-1 tvg-id="abc10wplg.us" group-title="TV Channels",ABC Miami
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/648315.ts
-#EXTINF:-1 tvg-id="" group-title="TV Channels",Arrested Development
-http://kytv.xyz:80/2902953.ts
-#EXTINF:-1 tvg-id="" group-title="TV Channels",Brooklyn Nine-Nine
-http://kytv.xyz:80/2901685.ts
 #EXTINF:-1 tvg-id="cbs12wpec.us" group-title="TV Channels",CBS 12 West Palm Beach
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517611.ts
 #EXTINF:-1 tvg-id="cbs4wfor.us" group-title="TV Channels",CBS 4 Miami
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517547.ts
 #EXTINF:-1 tvg-id="cbs4wfor.us" group-title="TV Channels",CBS Miami
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/648419.ts
-#EXTINF:-1 tvg-id="" group-title="TV Channels",Community
-http://kytv.xyz:80/2903012.ts
-#EXTINF:-1 tvg-id="" group-title="TV Channels",Curb Your Enthusiasm
-http://kytv.xyz:80/2902316.ts
 #EXTINF:-1 tvg-id="cw39wsfl.us" group-title="TV Channels",CW 39 Miami
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/648736.ts
-#EXTINF:-1 tvg-id="" group-title="TV Channels",Family Guy
-http://kytv.xyz:80/2903288.ts
 #EXTINF:-1 tvg-id="fox29wflx.us" group-title="TV Channels",FOX 29 West Palm/Fort Pierce
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517312.ts
 #EXTINF:-1 tvg-id="fox7wsvn.us" group-title="TV Channels",FOX 7 Miami
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517253.ts
 #EXTINF:-1 tvg-id="fox7wsvn.us" group-title="TV Channels",FOX Miami
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/648522.ts
+#EXTINF:-1 tvg-id="my33wbfs.us" group-title="TV Channels",MY 33 Miami
+http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517698.ts
+#EXTINF:-1 tvg-id="my33wbfs.us" group-title="TV Channels",MY33 Miami
+http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/648591.ts
+#EXTINF:-1 tvg-id="nbc5wptv.us" group-title="TV Channels",NBC 5 West Palm/Fort Pierce
+http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517841.ts
+#EXTINF:-1 tvg-id="nbc6wtvj.us" group-title="TV Channels",NBC 6 Miami
+http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517860.ts
+#EXTINF:-1 tvg-id="nbc6wtvj.us" group-title="TV Channels",NBC Miami
+http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/648650.ts
+#EXTINF:-1 tvg-id="pbswpbt.us" group-title="TV Channels",PBS Miami
+http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/648810.ts
+#EXTINF:-1 tvg-id="pbswpbt.us" group-title="TV Channels",PBS Miami (2)
+http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175916.ts
 #EXTINF:-1 group-title="TV Channels",A&E
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175784.ts
 #EXTINF:-1 group-title="TV Channels",A&E Crime 360
@@ -97,6 +87,8 @@ http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175791.ts
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175793.ts
 #EXTINF:-1 tvg-id="APLP" group-title="TV Channels",Animal Planet West
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175794.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",Arrested Development
+http://kytv.xyz:80/2902953.ts
 #EXTINF:-1 tvg-id="awe.us" group-title="TV Channels",AWE
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175798.ts
 #EXTINF:-1 tvg-id="axstv.us" group-title="TV Channels",AXS TV
@@ -143,12 +135,16 @@ http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175805.ts
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/2313456.ts
 #EXTINF:-1 tvg-id="bravowest.us" group-title="TV Channels",Bravo West
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175809.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",Brooklyn Nine-Nine
+http://kytv.xyz:80/2901685.ts
 #EXTINF:-1 tvg-id="cspan.us" group-title="TV Channels",C-SPAN
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175983.ts
 #EXTINF:-1 tvg-id="cspan2.us" group-title="TV Channels",C-SPAN 2
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175984.ts
 #EXTINF:-1 tvg-id="cspan3.us" group-title="TV Channels",C-SPAN 3
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/1909477.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 Cheers
+http://kytv.xyz:80/388797.ts
 #EXTINF:-1 tvg-id="actionmax.us" group-title="TV Channels",Cinemax Action
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/359432.ts
 #EXTINF:-1 tvg-id="actionmax.us" group-title="TV Channels",CINEMAX ACTION MAX EAST
@@ -191,12 +187,16 @@ http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175813.ts
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175812.ts
 #EXTINF:-1 tvg-id="comedycentral.uk" group-title="TV Channels",COMEDY CENTRAL WEST
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175989.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",Community
+http://kytv.xyz:80/2903012.ts
 #EXTINF:-1 tvg-id="cookingchannel.us" group-title="TV Channels",Cooking Channel
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175816.ts
 #EXTINF:-1 tvg-id="court.us" group-title="TV Channels",Court TV
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175817.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",Curb Your Enthusiasm
+http://kytv.xyz:80/2902316.ts
 #EXTINF:-1 tvg-id="destinationamerica.us" group-title="TV Channels",Destination America
-http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175825.ts
+http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/391193.ts
 #EXTINF:-1 tvg-id="discoverychannel.uk" group-title="TV Channels",DISCOVERY CHANNEL
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/228296.ts
 #EXTINF:-1 tvg-id="discoverychannel.us" group-title="TV Channels",Discovery East
@@ -229,8 +229,12 @@ http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/176028.ts
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/176029.ts
 #EXTINF:-1 tvg-id="mgmhits.us" group-title="TV Channels",EPIX2
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/176030.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 Everybody Loves Raymond
+http://kytv.xyz:80/1039836.ts
 #EXTINF:-1 tvg-id="ewtn.us" group-title="TV Channels",EWTN
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175846.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",Family Guy
+http://kytv.xyz:80/2903288.ts
 #EXTINF:-1 tvg-id="bet.us" group-title="TV Channels",Flix East
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/3165755.ts
 #EXTINF:-1 tvg-id="betwest.us" group-title="TV Channels",Flix West
@@ -253,6 +257,8 @@ http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/648545.ts
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/1846754.ts
 #EXTINF:-1 group-title="TV Channels",Fox Weather
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/2567237.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 Frasier
+http://kytv.xyz:80/1001927.ts
 #EXTINF:-1 tvg-id="freeform.us" group-title="TV Channels",Freeform
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175852.ts
 #EXTINF:-1 tvg-id="freeform.us" group-title="TV Channels",Freeform East
@@ -405,24 +411,16 @@ http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/2521891.ts
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/2521892.ts
 #EXTINF:-1 tvg-id="mgmpacific.us" group-title="TV Channels",MGM+ West
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/2521895.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 Modern Family
+http://kytv.xyz:80/1862100.ts
 #EXTINF:-1 tvg-id="msnbc.us" group-title="TV Channels",MS NOW
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/399837.ts
 #EXTINF:-1 tvg-id="msnbc.us" group-title="TV Channels",MS NOW (Backup)
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/2093177.ts
-#EXTINF:-1 tvg-id="my33wbfs.us" group-title="TV Channels",MY 33 Miami
-http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517698.ts
 #EXTINF:-1 tvg-id="my33wbfs.us" group-title="TV Channels",My33 Fort Lauderdale
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/648589.ts
-#EXTINF:-1 tvg-id="my33wbfs.us" group-title="TV Channels",MY33 Miami
-http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/648591.ts
 #EXTINF:-1 tvg-id="cookingchannel.us" group-title="TV Channels",Nascar Channel
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/3039548.ts
-#EXTINF:-1 tvg-id="nbc5wptv.us" group-title="TV Channels",NBC 5 West Palm/Fort Pierce
-http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517841.ts
-#EXTINF:-1 tvg-id="nbc6wtvj.us" group-title="TV Channels",NBC 6 Miami
-http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/517860.ts
-#EXTINF:-1 tvg-id="nbc6wtvj.us" group-title="TV Channels",NBC Miami
-http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/648650.ts
 #EXTINF:-1 tvg-id="nbcuniverso.us" group-title="TV Channels",NBC UNIVERSO
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/975701.ts
 #EXTINF:-1 tvg-id="newsmax.us" group-title="TV Channels",NEWSMAX
@@ -453,10 +451,8 @@ http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/2127912.ts
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/2843520.ts
 #EXTINF:-1 tvg-id="" group-title="TV Channels",Parks And Recreation
 http://kytv.xyz:80/2902387.ts
-#EXTINF:-1 tvg-id="pbswpbt.us" group-title="TV Channels",PBS Miami
-http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/648810.ts
-#EXTINF:-1 tvg-id="pbswpbt.us" group-title="TV Channels",PBS Miami (2)
-http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175916.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 Pawn Stars
+http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/1862654.ts
 #EXTINF:-1 tvg-id="axstv.us" group-title="TV Channels",POP TV
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/581833.ts
 #EXTINF:-1 tvg-id="betwest.us" group-title="TV Channels",POP West
@@ -591,6 +587,10 @@ http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/3124015.ts
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/176265.ts
 #EXTINF:-1 tvg-id="" group-title="TV Channels",That 70s Show
 http://kytv.xyz:80/2902427.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 The Fresh Prince of Bel-Air
+http://kytv.xyz:80/1002107.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 The King Of Queens
+http://kytv.xyz:80/218413.ts
 #EXTINF:-1 tvg-id="tmc.us" group-title="TV Channels",THE MOVIE CHANNEL
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/813622.ts
 #EXTINF:-1 tvg-id="tmcxtra.us" group-title="TV Channels",The Movie Channel Xtra
@@ -639,6 +639,8 @@ http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/2294683.ts
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175963.ts
 #EXTINF:-1 tvg-id="tvlandeast.us" group-title="TV Channels",TVLand
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175964.ts
+#EXTINF:-1 tvg-id="" group-title="TV Channels",24/7 Two and a Half Men
+http://kytv.xyz:80/1002159.ts
 #EXTINF:-1 tvg-id="uptv.us" group-title="TV Channels",UP TV
 http://kytv.xyz:80/W83NVMANN8/W83NVB6B6D/175966.ts
 #EXTINF:-1 tvg-id="foodnetwork.us" group-title="TV Channels",USA Network (Backup)

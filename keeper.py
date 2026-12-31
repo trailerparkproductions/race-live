@@ -60,6 +60,39 @@ def test(url):
 def direct_url(u, p, sid):
     return 'http://kytv.xyz/%s/%s/%s.m3u8' % (u, p, sid)
 
+# Event overrides: point a listed event at a fixed outside stream instead of
+# minting kytv tokens (Rob 31 Dec 2026: Tulsa Shootout plays off the moving-cdn line).
+OVERRIDES = {
+    'Tulsa Shootout': 'https://nl001-50gbps-node.moving-cdn.shop/live/66q4v6hf/C9h4Tudymp33/flo-368848.m3u8',
+}
+
+def ov_for(name):
+    for k, v in OVERRIDES.items():
+        if k.lower() in (name or '').lower():
+            return v
+    return None
+
+def ov_live(url):
+    """True only when the override playlist serves AND its newest segment loads."""
+    r = sh(['curl', '-sk', '-L', '-m', '30', '-A', UA, '-w', '\n%{url_effective}', url])
+    txt = r.stdout or ''
+    if '\n' in txt:
+        body, eff = txt.rsplit('\n', 1)
+    else:
+        body, eff = txt, url
+    eff = eff.strip() or url
+    if '#EXTM3U' not in body:
+        return False
+    segs = [ln.strip() for ln in body.splitlines() if ln and not ln.startswith('#')]
+    if not segs:
+        return False
+    seg = segs[-1]
+    if not seg.startswith('http'):
+        seg = eff.rsplit('/', 1)[0] + '/' + seg.lstrip('/')
+    code = sh(['curl', '-sk', '-L', '-m', '20', '-A', UA, '-o', '/dev/null',
+               '-w', '%{http_code}', seg]).stdout.strip()
+    return code.startswith('200')
+
 def live_racing_entries():
     """Pull the Live Racing group out of the main + secondary playlists."""
     out = []
@@ -124,6 +157,13 @@ def cycle():
         pe = pub_by_id.get(sid) or {}
         play = pe.get('play') or ''
         live = False
+        ov = ov_for(e.get('name', ''))
+        if ov:
+            play = ov
+            live = ov_live(ov)
+            dead[sid] = 0 if live else dead.get(sid, 0) + 1
+            out.append({'name': e['name'], 'id': sid, 'live': live, 'play': play, 'direct': ov})
+            continue
         # 1) a published token that still plays costs no mint - keep it
         if play and test(play):
             live = True

@@ -162,7 +162,9 @@ def cycle():
             play = ov
             live = ov_live(ov)
             dead[sid] = 0 if live else dead.get(sid, 0) + 1
-            out.append({'name': e['name'], 'id': sid, 'live': live, 'play': play, 'direct': ov})
+            _m = re.search(r'@\s*(\d{1,2})\s+([A-Za-z]{3})', e.get('name') or '')
+            _d = (_m.group(2).title() + ' ' + str(int(_m.group(1)))) if _m else datetime.datetime.now().strftime('%b %-d')  # Rob: Live Tulsa Shootout + date, no source tag
+            out.append({'name': 'Live Tulsa Shootout (' + _d + ')', 'id': sid, 'live': live, 'play': play, 'direct': ov})
             continue
         # 1) a published token that still plays costs no mint - keep it
         if play and test(play):

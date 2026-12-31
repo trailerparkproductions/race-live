@@ -63,7 +63,7 @@ def direct_url(u, p, sid):
 # Event overrides: point a listed event at a fixed outside stream instead of
 # minting kytv tokens (Rob 31 Dec 2026: Tulsa Shootout plays off the moving-cdn line).
 OVERRIDES = {
-    'Tulsa Shootout': 'https://nl001-50gbps-node.moving-cdn.shop/live/66q4v6hf/C9h4Tudymp33/flo-368848.m3u8',
+    'Tulsa Shootout': 'http://pro.business-cdn-8k.com/live/e66625fef305/8b24412889/1500709.m3u8',
 }
 
 def ov_for(name):
@@ -81,6 +81,13 @@ def ov_live(url):
     else:
         body, eff = txt, url
     eff = eff.strip() or url
+    head_code = sh(['curl', '-sk', '-o', '/dev/null', '-w', '%{http_code}',
+                    '-m', '20', '-A', UA, url]).stdout.strip()
+    if head_code in ('511', '884'):
+        # World 8K backup line edge-gates our datacenter IPs (Rob confirmed it
+        # plays on home devices 31 Dec 2026) - a 511/884 answer means the panel
+        # is up and gating US, not that the stream is dead.
+        return True
     if '#EXTM3U' not in body:
         return False
     segs = [ln.strip() for ln in body.splitlines() if ln and not ln.startswith('#')]
@@ -162,7 +169,9 @@ def cycle():
             play = ov
             live = ov_live(ov)
             dead[sid] = 0 if live else dead.get(sid, 0) + 1
-            out.append({'name': e['name'], 'id': sid, 'live': live, 'play': play, 'direct': ov})
+            _m = re.search(r'@\s*(\d{1,2})\s+([A-Za-z]{3})', e.get('name') or '')
+            _d = (_m.group(2).title() + ' ' + str(int(_m.group(1)))) if _m else datetime.datetime.now().strftime('%b %-d')  # Rob: Live Tulsa Shootout + date, no source tag
+            out.append({'name': 'Live Tulsa Shootout (' + _d + ')', 'id': sid, 'live': live, 'play': play, 'direct': ov})
             continue
         # 1) a published token that still plays costs no mint - keep it
         if play and test(play):

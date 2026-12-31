@@ -63,14 +63,20 @@ def direct_url(u, p, sid):
 # Event overrides: point a listed event at a fixed outside stream instead of
 # minting kytv tokens (Rob 31 Dec 2026: Tulsa Shootout plays off the moving-cdn line).
 OVERRIDES = {
-    'Tulsa Shootout': 'http://pro.business-cdn-8k.com/live/e66625fef305/8b24412889/1500709.m3u8',
+    'Tulsa Shootout': 'http://pro.business-cdn-8k.com/live/e66625fef305/8b24412889/1855427.m3u8',
 }
 
 def ov_for(name):
     for k, v in OVERRIDES.items():
         if k.lower() in (name or '').lower():
-            return v
+            return (k, v)
     return None
+
+# Rob 31 Dec: PPV EVENT 04 (sid 1855427) confirmed playing in iSTB - site player needs the
+# m3u8 flavor, his raw .ts is kept as the direct link.
+OV_DIRECT = {
+    'Tulsa Shootout': 'http://pro.business-cdn-8k.com/live/e66625fef305/8b24412889/1855427.ts',
+}
 
 def ov_live(url):
     """True only when the override playlist serves AND its newest segment loads."""
@@ -166,12 +172,12 @@ def cycle():
         live = False
         ov = ov_for(e.get('name', ''))
         if ov:
-            play = ov
-            live = ov_live(ov)
+            play = ov[1]
+            live = ov_live(ov[1])
             dead[sid] = 0 if live else dead.get(sid, 0) + 1
             _m = re.search(r'@\s*(\d{1,2})\s+([A-Za-z]{3})', e.get('name') or '')
             _d = (_m.group(2).title() + ' ' + str(int(_m.group(1)))) if _m else datetime.datetime.now().strftime('%b %-d')  # Rob: Live Tulsa Shootout + date, no source tag
-            out.append({'name': 'Live Tulsa Shootout (' + _d + ')', 'id': sid, 'live': live, 'play': play, 'direct': ov})
+            out.append({'name': 'Live Tulsa Shootout (' + _d + ')', 'id': sid, 'live': live, 'play': play, 'direct': OV_DIRECT.get(ov[0], ov[1])})
             continue
         # 1) a published token that still plays costs no mint - keep it
         if play and test(play):

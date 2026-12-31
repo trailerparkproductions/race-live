@@ -13,6 +13,8 @@ header{padding:14px 16px 10px;text-align:center;position:relative}
 .sub{display:none}
 #list{padding:6px 12px 40px}
 .tapbtn{display:block;width:100%;max-width:640px;padding:14px;background:#1d6fd8;color:#fff;border:0;border-radius:12px;font-size:16px;margin:8px auto;text-align:center}
+.tapbtn.off{background:#2b3440;color:#cfd8e3}
+.fresh{display:block;width:100%;max-width:640px;padding:12px;background:#12503f;color:#8ff0c8;border:0;border-radius:12px;font-size:15px;margin:6px auto 14px;text-align:center;text-decoration:none}
 .vidwrap{margin:0;padding:0 12px 8px}
 video{width:100%;max-width:640px;display:block;border-radius:12px;background:#000}
 .note{padding:16px;color:#9ab;font-size:14px;text-align:center}
@@ -27,7 +29,7 @@ video{width:100%;max-width:640px;display:block;border-radius:12px;background:#00
 var WS='https://api.github.com/repos/trailerparkproductions/race-live/commits?sha=live&per_page=1';var RW='https://raw.githubusercontent.com/trailerparkproductions/race-live/';
 var PX='https://tpp-race-proxy.glenlycx.workers.dev';
 var data=null,active=null,lastKey='';
-function kurl(id){var c=(data&&data.creds)||{};return 'http://kytv.xyz:80/live/'+(c.u||'')+'/'+(c.p||'')+'/'+id+'.m3u8';}
+function kurl(ev){if(ev&&ev.direct)return ev.direct;var c=(data&&data.creds)||{};return 'http://kytv.xyz/'+(c.u||'')+'/'+(c.p||'')+'/'+((ev&&ev.id)||'')+'.m3u8';}
 function isRaw(u){return !!(u&&/\.ts(\?|$)/.test(u));}
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function load(){return fetch(WS+'&cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(g){return fetch(RW+g[0].sha+'/stream.json',{cache:'no-store'}).then(function(r){return r.json();});}).then(function(d){data=d;render();pollswap();}).catch(function(){});}
@@ -37,7 +39,7 @@ function allItems(){var a=(data&&data.events)||[],t=(data&&data.tv)||[],out=[];
   return out;}
 function current(key){var it=allItems();for(var k=0;k<it.length;k++)if(it[k].key===key)return it[k].ev;return null;}
 var ACTIVE={};
-function pollswap(){var a=ACTIVE[active];if(!a||a.swapping||!a.swap)return;var c=current(active);if(c&&c.play&&c.play!==a.lastPlay&&(Date.now()-a.lastPlayAt>90000)){a.swapping=true;a.swap(c.play);}}
+function pollswap(){var a=ACTIVE[active];if(!a||a.swapping||!a.swap)return;var c=current(active);if(c&&c.play&&c.play!==a.lastPlay&&(Date.now()-a.lastPlayAt>90000)){a.swap(c.play);}}
 function mkLoader(){var D=window.Hls&&Hls.DefaultConfig.loader;if(!D)return null;
 function PL(c){D.call(this,c);}
 PL.prototype=Object.create(D.prototype);
@@ -54,14 +56,21 @@ function hlsCfg(){var c={lowLatencyMode:true,manifestLoadingMaxRetry:4,manifestL
 function render(){
   var evs=(data&&data.events)||[];
   var sub=(data&&data.updated)?('updated '+data.updated):'';
-  var key=evs.map(function(e){return e.id+':'+(e.play?'1':'0');}).join(';');
+  var key=evs.map(function(e){return e.id+':'+((e.live!==false&&e.play)?'1':'0');}).join(';');
   if(!active&&key===lastKey){document.getElementById('sub').textContent=sub;return;}
   lastKey=key;
   if(active)return;
   document.getElementById('sub').textContent=sub;
   var out='';
   if(evs.length){
-    for(var i=0;i<evs.length;i++)out+='<button class="tapbtn" data-key="ev:'+(evs[i].id||evs[i].name)+'">\u25b6 '+esc(evs[i].name)+'</button>';
+    for(var i=0;i<evs.length;i++){
+      var e=evs[i],k='ev:'+(e.id||e.name);
+      if(e.live===false||!e.play){
+        out+='<button class="tapbtn off" data-key="'+k+'" data-off="1">&#9203; '+esc(e.name)+' - starting soon, tap to try</button>';
+      }else{
+        out+='<button class="tapbtn" data-key="'+k+'">&#9654; '+esc(e.name)+'</button>';
+      }
+    }
   }else{
     out='<div class="note">nothing live right now</div>';
   }
@@ -69,18 +78,31 @@ function render(){
   var btns=L.querySelectorAll('button[data-key]');
   for(var b=0;b<btns.length;b++)(function(btn){
     var k=btn.getAttribute('data-key');
-    btn.addEventListener('click',function(){playItem(k,btn);});
+    if(btn.getAttribute('data-off')){
+      btn.addEventListener('click',function(){var ev=current(k);if(ev)window.location.href=kurl(ev);});
+    }else{
+      btn.addEventListener('click',function(){playItem(k,btn);});
+    }
   })(btns[b]);
 }
 function playItem(key,btn){
-  var myBtn=btn,wrap=null;
+  var myBtn=btn,wrap=null,freshLink=null;
   var v=null,h=null,p=null,lastPlay=null,lastPlayAt=0,curTime=0,watchdog=null,swapping=false,recoving=false,retries=0,gaveUp=false,navigated=false;
   active=key;ACTIVE[key]={};
   function clean(){if(watchdog)clearInterval(watchdog);watchdog=null;if(h){try{h.destroy();}catch(e){}}h=null;if(p){try{p.destroy();}catch(e){}}p=null;}
   function setTxt(s){myBtn.textContent=s;}
-  function giveUp(){gaveUp=true;clean();myBtn.style.display='';setTxt('\u25b6 tap to reconnect');}
+  function addFresh(){
+    if(freshLink)return;
+    var ev=current(key);
+    freshLink=document.createElement('a');
+    freshLink.className='fresh';
+    freshLink.href=kurl(ev);
+    freshLink.innerHTML='&#9654; open the fresh stream (player app)';
+    (wrap||myBtn.parentNode).insertBefore(freshLink,(wrap?null:myBtn.nextSibling));
+  }
+  function giveUp(){gaveUp=true;clean();myBtn.style.display='';setTxt('&#9654; tap to reconnect');myBtn.innerHTML='&#9654; tap to reconnect';addFresh();}
   function killMedia(){if(h){try{h.destroy();}catch(e){}}h=null;if(p){try{p.destroy();}catch(e){}}p=null;if(watchdog){clearInterval(watchdog);watchdog=null;}}
-  function fallbackUrl(){var ev=current(key);return ev&&ev.id?kurl(ev.id):(ev&&ev.play?ev.play:'');}
+  function fallbackUrl(){var ev=current(key);return ev&&(ev.play||kurl(ev));}
   function play(url){
     lastPlay=url;lastPlayAt=Date.now();ACTIVE[key].lastPlay=url;retries=0;killMedia();
     if(window.Hls&&Hls.isSupported()){
@@ -102,14 +124,14 @@ function playItem(key,btn){
       recoving=false;
       if(gaveUp||swapping)return;
       var ev2=current(key);
-      if(ev2&&ev2.play&&ev2.play!==lastPlay){setTxt('reconnecting\u2026');swap(ev2.play);}
-      else if(retries<10){retries++;setTxt('reconnecting\u2026');setTimeout(function(){if(!swapping&&!gaveUp)recover();},Math.min(3000*retries,15000));}
-      else{retries=0;if(current(key)){setTxt('still reconnecting\u2026');setTimeout(function(){if(!swapping&&!gaveUp)recover();},20000);}else{giveUp();}}
+      if(ev2&&ev2.play&&ev2.play!==lastPlay){setTxt('reconnecting…');swap(ev2.play);}
+      else if(retries<10){retries++;setTxt('reconnecting…');if(retries>=3)addFresh();setTimeout(function(){if(!swapping&&!gaveUp)recover();},Math.min(3000*retries,15000));}
+      else{retries=0;if(current(key)){setTxt('still reconnecting…');setTimeout(function(){if(!swapping&&!gaveUp)recover();},20000);}else{giveUp();}}
     });
   }
   function navout(url){recover();}
   function start(url){
-    setTxt('starting the stream\u2026');
+    setTxt('starting the stream…');
     v=document.createElement('video');
     v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
     v.controls=true;v.autoplay=true;
@@ -127,7 +149,7 @@ function playItem(key,btn){
     play(url);
     setTimeout(function(){if(v&&v.readyState<3&&!swapping&&!gaveUp){recover();}},10000);
   }
-  load().then(function(){var ev=current(key);if(ev&&ev.play)start(ev.play);else if(ev&&ev.id)start(kurl(ev.id));else{setTxt('no link yet - tap again shortly');active=null;delete ACTIVE[key];}});
+  load().then(function(){var ev=current(key);if(ev&&ev.play)start(ev.play);else if(ev&&ev.id)start(kurl(ev));else{setTxt('no link yet - tap again shortly');active=null;delete ACTIVE[key];}});
 }
 load();setInterval(load,60000);
 </script>

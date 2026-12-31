@@ -8,6 +8,7 @@ STATUS = '/workspace/race-live/keeper_status.json'
 CREDS_JSON = '/workspace/race-live/test_creds.json'
 SET_A = 'https://drive.google.com/uc?export=download&id=1yG8edvyOd17NqwRWyG8clpwnfJbb46w1'
 SET_B = 'https://drive.google.com/uc?export=download&id=1_Yvd76W5N03hit327ufAfzzoWTUaPYX8'
+SID_RE = re.compile(r'kytv\.xyz(?::80)?/(?:live/)?[^/]+/[^/]+/(\d+)\.(?:ts|m3u8)')
 
 def sh(args, cwd=None):
     return subprocess.run(args, capture_output=True, text=True, encoding='utf-8',
@@ -25,19 +26,18 @@ def get_creds():
         pass
     return None
 
-def note(state, msg):
+def load_status():
     try:
-        prev = json.load(open(STATUS))
+        return json.load(open(STATUS))
     except Exception:
-        prev = {}
-    prev['last'] = msg
-    prev['at'] = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
-    prev['fails'] = prev.get('fails', 0) + 1 if state == 'fail' else 0
+        return {}
+
+def save_status(st):
+    st['at'] = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
     try:
-        json.dump(prev, open(STATUS, 'w'))
+        json.dump(st, open(STATUS, 'w'))
     except Exception:
         pass
-    return prev['fails']
 
 def mint(u, p, sid):
     r = sh(['curl', '-sk', '-m', '15', '-A', UA, '-D', '-', '-o', '/dev/null',
@@ -57,6 +57,9 @@ def wurl(loc):
 def test(url):
     return '#EXTM3U' in fetch(url)
 
+def direct_url(u, p, sid):
+    return 'http://kytv.xyz/%s/%s/%s.m3u8' % (u, p, sid)
+
 def live_racing_entries():
     """Pull the Live Racing group out of the main + secondary playlists."""
     out = []
@@ -72,7 +75,7 @@ def live_racing_entries():
             if 'group-title="Live Racing"' in ln:
                 name = ln.split(',', 1)[1].strip() if ',' in ln else ''
                 url = lines[i + 1].strip() if i + 1 < len(lines) else ''
-                m = re.search(r'/live/[^/]+/[^/]+/(\d+)\.(?:ts|m3u8)', url)
+                m = SID_RE.search(url)
                 if name and m:
                     out.append({'name': name, 'id': m.group(1)})
     seen = set()
@@ -85,10 +88,15 @@ def live_racing_entries():
     return res
 
 def cycle():
+    st = load_status()
+    dead = st.get('dead', {})
     creds = get_creds()
     if not creds:
-        f = note('fail', 'no Website Account creds')
-        return 'NOTIFY: race page lost the Website Account creds' if f >= 3 else 'fail: no creds'
+        f = st.get('fails', 0) + 1
+        st['fails'] = f
+        st['last'] = 'no Website Account creds'
+        save_status(st)
+        return 'NOTIFY: race page lost the Website Account creds' if f >= 6 else 'fail: no creds'
     u, p = creds
 
     sh(['git', '-C', KDIR, 'fetch', '-q', 'origin', 'live'])
@@ -104,58 +112,88 @@ def cycle():
         entries = [{'name': e.get('name', ''), 'id': e.get('id', '')}
                    for e in pub_events if e.get('id')]
     if not entries:
-        f = note('fail', 'no live racing entries found')
-        return 'NOTIFY: could not read the Live Racing group off either playlist' if f >= 3 else 'fail: no entries'
+        f = st.get('fails', 0) + 1
+        st['fails'] = f
+        st['last'] = 'no live racing entries found'
+        save_status(st)
+        return 'NOTIFY: could not read the Live Racing group off either playlist' if f >= 6 else 'fail: no entries'
 
     out = []
     for e in entries:
         sid = e['id']
-        pe = pub_by_id.get(sid)
-        loc = None
-        for tryn in range(3):
-            cand = mint(u, p, sid)
-            if cand and test(wurl(cand)):
-                loc = cand
-                break
-            time.sleep(20)
-        if not loc:
-            if pe and pe.get('play') and test(pe['play']):
-                out.append(pe)
-                continue
-            note('fail', 'mint failed for %s (%s)' % (sid, e['name']))
-            continue
-        out.append({'name': e['name'], 'id': sid, 'play': wurl(loc)})
+        pe = pub_by_id.get(sid) or {}
+        play = pe.get('play') or ''
+        live = False
+        # 1) a published token that still plays costs no mint - keep it
+        if play and test(play):
+            live = True
+        else:
+            # 2) ONE mint attempt per fire: providers throttle hammered mints,
+            #    and a viewer tap mints its own token anyway
+            loc = mint(u, p, sid)
+            if loc:
+                w = wurl(loc)
+                if test(w):
+                    play, live = w, True
+            dead[sid] = 0 if live else dead.get(sid, 0) + 1
+        out.append({'name': e['name'], 'id': sid, 'live': live, 'play': play,
+                    'direct': direct_url(u, p, sid)})
 
-    if not out:
-        f = note('fail', 'no playable links')
-        return 'NOTIFY: race page could not mint a fresh link' if f >= 3 else 'fail: no playable links'
+    any_live = any(e['live'] for e in out)
 
-    if out == pub_events:
-        note('ok', 'idle: all fresh')
-        return 'idle: all links still live'
+    # publish whenever the live branch should change (state or links), outage included:
+    # the page shows an honest "starting soon - tap to try" instead of a dead player,
+    # and the tap mints a fresh token from the viewer's own connection
+    payload = [{'name': e['name'], 'id': e['id'], 'live': e['live'],
+                'play': e['play'], 'direct': e['direct']} for e in out]
+    old = [{'name': x.get('name'), 'id': x.get('id'), 'live': x.get('live', True),
+            'play': x.get('play') or '', 'direct': x.get('direct') or ''}
+           for x in pub_events]
+    published = 'no change'
+    if payload != old:
+        new = {'updated': datetime.datetime.now().strftime('%Y-%m-%d %I:%M%p et').lower(),
+               'events': payload, 'creds': {'u': u, 'p': p}}
+        with open(os.path.join(KDIR, 'stream.json'), 'w') as fh:
+            json.dump(new, fh)
+        sh(['git', '-C', KDIR, 'add', 'stream.json'])
+        r = sh(['git', '-C', KDIR, 'commit', '-q', '-m', 'racing list from playlists + fresh links'])
+        if r.returncode != 0:
+            published = 'no change to commit'
+        else:
+            r = sh(['git', '-C', KDIR, 'push', '-f', 'origin', 'HEAD:refs/heads/live'])
+            tries = 0
+            while r.returncode != 0 and tries < 5:
+                tries += 1
+                with open('/workspace/race-live/push_err.log', 'a') as el:
+                    el.write(datetime.datetime.now().strftime('%H:%M') + ' ' + (r.stderr or '')[:300] + '\n')
+                time.sleep(15)
+                sh(['rm', '-f', os.path.join(KDIR, '.git/index.lock')])
+                r = sh(['git', '-C', KDIR, 'push', '-f', 'origin', 'HEAD:refs/heads/live'])
+            published = 'published' if r.returncode == 0 else 'push failed'
 
-    new = {'updated': datetime.datetime.now().strftime('%Y-%m-%d %I:%M%p et').lower(),
-           'events': out, 'creds': {'u': u, 'p': p}}
-    with open(os.path.join(KDIR, 'stream.json'), 'w') as fh:
-        json.dump(new, fh)
-    sh(['git', '-C', KDIR, 'add', 'stream.json'])
-    r = sh(['git', '-C', KDIR, 'commit', '-q', '-m', 'racing list from playlists + fresh links'])
-    if r.returncode != 0:
-        return 'ok: no change to commit'
-    r = sh(['git', '-C', KDIR, 'push', '-f', 'origin', 'HEAD:refs/heads/live'])
-    tries = 0
-    while r.returncode != 0 and tries < 5:
-        tries += 1
-        with open('/workspace/race-live/push_err.log', 'a') as el:
-            el.write(datetime.datetime.now().strftime('%H:%M') + ' ' + (r.stderr or '')[:300] + '\n')
-        time.sleep(15)
-        sh(['rm', '-f', os.path.join(KDIR, '.git/index.lock')])
-        r = sh(['git', '-C', KDIR, 'push', '-f', 'origin', 'HEAD:refs/heads/live'])
-    if r.returncode != 0:
-        f = note('fail', 'push failed')
-        return 'NOTIFY: race page update failed to publish' if f >= 3 else 'fail: push'
-    note('ok', 'ok: %d events' % len(out))
-    return 'ok: %d racing events published' % len(out)
+    live_n = sum(1 for e in out if e['live'])
+    if published == 'push failed':
+        f = st.get('fails', 0) + 1
+    elif any_live:
+        f = 0
+    else:
+        f = st.get('fails', 0) + 1
+    st['fails'] = f
+    st['dead'] = dead
+    st['last'] = ('ok: %d live of %d' % (live_n, len(out))) if any_live else 'nothing playable right now'
+    st['published'] = published
+    save_status(st)
+
+    if published == 'push failed':
+        return 'NOTIFY: race page update failed to publish' if f >= 6 else 'fail: push'
+    if not any_live:
+        names = ', '.join(e['name'] for e in out)
+        if f >= 6:
+            return 'NOTIFY: race page has had no playable race stream for a while (listed: %s)' % names
+        return 'idle: nothing playable right now (%s), published: %s' % (names, published)
+    if published == 'published':
+        return 'ok: %d live of %d published' % (live_n, len(out))
+    return 'idle: all links still live (%d of %d)' % (live_n, len(out))
 
 def main():
     lf = open('/workspace/race-live/keeper.lock', 'w')
@@ -170,13 +208,7 @@ def main():
     if not got:
         print('skip: another run in progress')
         return
-    deadline = time.time() + 13 * 60
-    n = 0
-    while time.time() < deadline:
-        n += 1
-        print('run %d: %s' % (n, cycle()), flush=True)
-        time.sleep(30)
-    print('window done')
+    print('run: %s' % cycle(), flush=True)
 
 if __name__ == '__main__':
     main()

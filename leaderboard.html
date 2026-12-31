@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<title>TPP Race Leaderboard</title>
+<style>
+html,body{margin:0;padding:0;background:#0b0f14;color:#eee;font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif}
+header{padding:14px 16px 6px;text-align:center}
+header h1{font-size:22px;margin:6px 0 2px}
+.meta{color:#9ab;font-size:13px;min-height:16px}
+#wrap{padding:10px 12px 20px;max-width:760px;margin:0 auto}
+.note{color:#9ab;text-align:center;padding:20px 0}
+.card{background:#141c26;border-radius:12px;padding:10px 12px;margin:10px 0}
+.card .rt{display:flex;justify-content:space-between;align-items:baseline}
+.card .rt b{font-size:18px}
+.card .rt span{color:#9ab;font-size:13px}
+.card h2{font-size:14px;color:#9cc3f0;margin:2px 0 4px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+th{color:#8ea4bd;font-size:12px;text-align:left;padding:4px 6px;border-bottom:1px solid #223047}
+td{padding:5px 6px;border-bottom:1px solid #182231}
+tr.tr td{color:#7db4e8;font-size:12px;text-align:center;padding:3px}
+.pos{font-weight:700}
+@media(max-width:480px){.hm{display:none}}
+.foot{text-align:center;padding:0 12px 44px}
+.foot a{display:inline-block;color:#7db4e8;text-decoration:none;font-size:14px;padding:8px 12px;background:#141c26;border-radius:10px;margin:4px}
+</style>
+</head>
+<body>
+<header><h1>&#127942; Race Leaderboard</h1><div class="meta" id="meta">loading results…</div></header>
+<div id="wrap"><div class="note" id="note"></div></div>
+<div class="foot"><a href="https://trailerparkproductions.github.io/race-live/">&#9664; Back to the stream</a> <a href="https://trailerparkproductions.net">Trailer Park Productions</a> <a href="https://ko-fi.com/trailerparkproductions">Support TPP</a></div>
+<script>
+var WS='https://api.github.com/repos/trailerparkproductions/race-live/commits?sha=live&per_page=30';
+var RW='https://raw.githubusercontent.com/trailerparkproductions/race-live/';
+function esc(s){return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(d){
+  var el=document.getElementById('meta');
+  el.textContent=(d.series||'Race results')+' \u00b7 results posted '+d.updated+' \u00b7 refreshes itself';
+  var out='';
+  var rs=d.races||[];
+  if(!rs.length){out='<div class="note">no results posted yet - check back shortly</div>';}
+  for(var i=0;i<rs.length;i++){
+    var r=rs[i];
+    out+='<div class="card"><div class="rt"><b>RACE '+r.race+(r.round?' | '+r.round:'')+'</b><span>'+(r.laps?r.laps+' laps':'')+'</span></div><h2>'+esc(r.cls)+'</h2><table><tr><th>Fin</th><th>St</th><th>#</th><th>Competitor</th><th class="hm">Hometown</th><th>+/-</th></tr>';
+    for(var j=0;j<r.results.length;j++){
+      var c=r.results[j];
+      out+='<tr><td class="pos">'+esc(c.pos)+'</td><td>'+esc(c.start)+'</td><td>'+esc(c.car)+'</td><td>'+esc(c.driver)+'</td><td class="hm">'+esc(c.home)+'</td><td>'+esc(c.delta)+'</td></tr>';
+      if(r.transfer&&j+1===r.transfer)out+='<tr class="tr"><td colspan="6">top '+r.transfer+' transfer</td></tr>';
+    }
+    out+='</table></div>';
+  }
+  document.getElementById('wrap').innerHTML=out;
+}
+function load(){
+  fetch(WS+'&cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(g){
+    for(var i=0;i<g.length;i++){
+      var msg=(g[i].commit&&g[i].commit.message)||'';
+      if(msg.indexOf('leaderboard')===0){
+        return fetch(RW+g[i].sha+'/leaderboard.json',{cache:'no-store'}).then(function(r){return r.json();});
+      }
+    }
+    throw new Error('no leaderboard commit yet');
+  }).then(render).catch(function(){
+    document.getElementById('meta').textContent='waiting for the first results sync \u00b7 refreshes itself';
+  });
+}
+setInterval(load,45000);
+load();
+</script>
+</body>
+</html>

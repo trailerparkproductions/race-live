@@ -1,0 +1,98 @@
+{
+ "updated": "2026-12-31 06:29PM ET",
+ "series": "Tulsa Shootout",
+ "track": "Tulsa Expo Raceway",
+ "source": "https://www.myracepass.com/events/620586/races",
+ "races": [
+  {
+   "laps": 10,
+   "cls": "JOE'S RACING PRODUCTS STOCK NON-WING",
+   "race": 267,
+   "round": "D1",
+   "results": [
+    {
+     "pos": "1",
+     "start": "2",
+     "car": "94H",
+     "driver": "Landon Henry",
+     "home": "Sacramento, CA",
+     "delta": "1"
+    },
+    {
+     "pos": "2",
+     "start": "6",
+     "car": "9B",
+     "driver": "Casey Bauman",
+     "home": "Prescott Valley, AZ",
+     "delta": "4"
+    },
+    {
+     "pos": "3",
+     "start": "1",
+     "car": "38T",
+     "driver": "Brantley Tjaden",
+     "home": "Norwalk, IA",
+     "delta": "-2"
+    },
+    {
+     "pos": "14 DNF",
+     "start": "8",
+     "car": "19L",
+     "driver": "Landon Bellows",
+     "home": "Roanoke, TX",
+     "delta": "-6"
+    },
+    {
+     "pos": "DNS",
+     "start": "13",
+     "car": "65",
+     "driver": "Kevin Brewer",
+     "home": "Owasso, OK",
+     "delta": "-"
+    },
+    {
+     "pos": "DQ",
+     "start": "8",
+     "car": "H85",
+     "driver": "Daniel Miron",
+     "home": "Houston, TX",
+     "delta": "-"
+    }
+   ],
+   "transfer": 2
+  },
+  {
+   "laps": 8,
+   "cls": "JOE'S RACING PRODUCTS STOCK NON-WING",
+   "race": 259,
+   "round": "E1",
+   "results": [
+    {
+     "pos": "1",
+     "start": "4",
+     "car": "04J",
+     "driver": "Julian Rexrode",
+     "home": "Harrington, DE",
+     "delta": "3"
+    },
+    {
+     "pos": "2",
+     "start": "5",
+     "car": "98K",
+     "driver": "Brandon Carr",
+     "home": "Sheffield, YKS",
+     "delta": "3"
+    },
+    {
+     "pos": "3",
+     "start": "3",
+     "car": "17T",
+     "driver": "Jacob Johnston",
+     "home": "Albuquerque, NM",
+     "delta": "-"
+    }
+   ],
+   "transfer": 2
+  }
+ ]
+}

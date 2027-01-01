@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31 08:26PM ET",
+ "updated": "2026-12-31 08:49PM ET",
  "series": "Tulsa Shootout",
  "track": "Tulsa Expo Raceway",
  "source": "https://www.myracepass.com/events/620586/races",
@@ -1074,6 +1074,14 @@
      "delta": "-11"
     },
     {
+     "pos": "14",
+     "start": "9",
+     "car": "17E",
+     "driver": "Kaylee Esgar",
+     "home": "Laramie, WY",
+     "delta": "-5"
+    },
+    {
      "pos": "15",
      "start": "12",
      "car": "9R",
@@ -1814,248 +1822,6 @@
      "driver": "Ryker Morrow",
      "home": "Owasso, OK",
      "delta": "-"
-    }
-   ],
-   "transfer": 2
-  },
-  {
-   "laps": 10,
-   "cls": "JOE'S RACING PRODUCTS STOCK NON-WING",
-   "race": 273,
-   "round": "D7",
-   "results": [
-    {
-     "pos": "1",
-     "start": "12",
-     "car": "73M",
-     "driver": "Wyatt Miller",
-     "home": "Statesville, NC",
-     "delta": "11"
-    },
-    {
-     "pos": "2",
-     "start": "10",
-     "car": "26C",
-     "driver": "Cole Thomas",
-     "home": "Kannapolis, NC",
-     "delta": "8"
-    },
-    {
-     "pos": "3",
-     "start": "7",
-     "car": "98L",
-     "driver": "Matthew Laflin",
-     "home": "Beatrice, NE",
-     "delta": "4"
-    },
-    {
-     "pos": "4",
-     "start": "2",
-     "car": "87X",
-     "driver": "Jason Brierley",
-     "home": "Concord, NC",
-     "delta": "-2"
-    },
-    {
-     "pos": "5 DNF",
-     "start": "1",
-     "car": "66J",
-     "driver": "Ryker Pace",
-     "home": "Collinsville, OK",
-     "delta": "-4"
-    },
-    {
-     "pos": "6 DNF",
-     "start": "6",
-     "car": "56",
-     "driver": "Brian Hubert",
-     "home": "Anderson, CA",
-     "delta": "-"
-    },
-    {
-     "pos": "7 DNF",
-     "start": "4",
-     "car": "11B",
-     "driver": "DJ Beach",
-     "home": "Prairie Home, MO",
-     "delta": "-3"
-    },
-    {
-     "pos": "8 DNF",
-     "start": "8",
-     "car": "7S",
-     "driver": "Kaden Smith",
-     "home": "Sand Springs, OK",
-     "delta": "-"
-    },
-    {
-     "pos": "9 DNF",
-     "start": "11",
-     "car": "33G",
-     "driver": "Garth Kasiner",
-     "home": "Bokoshe , OK",
-     "delta": "2"
-    },
-    {
-     "pos": "10 DNF",
-     "start": "5",
-     "car": "35L",
-     "driver": "Kamden Gossard",
-     "home": "Bennet, NE",
-     "delta": "-5"
-    },
-    {
-     "pos": "11 DNF",
-     "start": "3",
-     "car": "08B",
-     "driver": "Bobby McIntosh",
-     "home": "Tulsa, OK",
-     "delta": "-8"
-    },
-    {
-     "pos": "12 DNF",
-     "start": "9",
-     "car": "5",
-     "driver": "Bradley Huish",
-     "home": "Farmington, NM",
-     "delta": "-3"
-    },
-    {
-     "pos": "DNS",
-     "start": "13",
-     "car": "8P",
-     "driver": "Caleb Pence",
-     "home": "Sallisaw, OK",
-     "delta": "-"
-    },
-    {
-     "pos": "DNS",
-     "start": "14",
-     "car": "32S",
-     "driver": "Quinn Jones",
-     "home": "Sweet Springs, MO",
-     "delta": "-"
-    }
-   ],
-   "transfer": 2
-  },
-  {
-   "laps": 10,
-   "cls": "JOE'S RACING PRODUCTS STOCK NON-WING",
-   "race": 274,
-   "round": "D8",
-   "results": [
-    {
-     "pos": "1",
-     "start": "1",
-     "car": "2B",
-     "driver": "Brandon Boggs",
-     "home": "Lawton, OK",
-     "delta": "-"
-    },
-    {
-     "pos": "2",
-     "start": "13",
-     "car": "84X",
-     "driver": "Cade Wolfe",
-     "home": "Mooresville, NC",
-     "delta": "11"
-    },
-    {
-     "pos": "3",
-     "start": "2",
-     "car": "166",
-     "driver": "Brooks Buoy",
-     "home": "Oklahoma City, OK",
-     "delta": "-1"
-    },
-    {
-     "pos": "4",
-     "start": "4",
-     "car": "2A",
-     "driver": "Eddie Hamblen",
-     "home": "Pine, AZ",
-     "delta": "-"
-    },
-    {
-     "pos": "5",
-     "start": "7",
-     "car": "08",
-     "driver": "Deakon Kamisky",
-     "home": "Cottonwood, CA",
-     "delta": "2"
-    },
-    {
-     "pos": "6",
-     "start": "6",
-     "car": "C71",
-     "driver": "Carter Jensrud",
-     "home": "River Falls, WI",
-     "delta": "-"
-    },
-    {
-     "pos": "7",
-     "start": "5",
-     "car": "5C",
-     "driver": "David Camden",
-     "home": "Speedway, IN",
-     "delta": "-2"
-    },
-    {
-     "pos": "8",
-     "start": "3",
-     "car": "19",
-     "driver": "Cole Warner",
-     "home": "Prescott Valley, AZ",
-     "delta": "-5"
-    },
-    {
-     "pos": "9",
-     "start": "12",
-     "car": "758",
-     "driver": "David Beasley",
-     "home": "Fayetteville, AR",
-     "delta": "3"
-    },
-    {
-     "pos": "10",
-     "start": "8",
-     "car": "01J",
-     "driver": "Rylan Sharrah",
-     "home": "Chico, CA",
-     "delta": "-2"
-    },
-    {
-     "pos": "11",
-     "start": "14",
-     "car": "60M",
-     "driver": "Earl McDoulett Jr",
-     "home": "Claremore, OK",
-     "delta": "3"
-    },
-    {
-     "pos": "12",
-     "start": "11",
-     "car": "25J",
-     "driver": "Delaney Jost",
-     "home": "Edmond, OK",
-     "delta": "-1"
-    },
-    {
-     "pos": "13",
-     "start": "10",
-     "car": "31Z",
-     "driver": "Sawyer Zimmerman",
-     "home": "Great Bend, KS",
-     "delta": "-3"
-    },
-    {
-     "pos": "14",
-     "start": "9",
-     "car": "99C",
-     "driver": "Chloe High",
-     "home": "Buckeye, AZ",
-     "delta": "-5"
     }
    ],
    "transfer": 2
